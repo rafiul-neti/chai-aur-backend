@@ -1,6 +1,16 @@
+import app from "./app.ts";
+import config from "./config/index.ts";
 import connectDB from "./db/index.ts";
 
-connectDB();
+connectDB()
+  .then(() => {
+    app.listen(config.port || 5000, () => {
+      console.log(`Server is running at port ${config.port}`);
+    });
+  })
+  .catch((err) => {
+    console.log(`Mongo DB connection failed!!!`, err);
+  });
 
 /*
 const app = express();

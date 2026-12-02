@@ -138,3 +138,6 @@ dist
 .ionide
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node,VisualStudioCode
+
+
+http.ts

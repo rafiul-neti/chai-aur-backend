@@ -1,4 +1,3 @@
-
 import { unlink } from "node:fs/promises";
 import { v2 as cloudinary } from "cloudinary";
 import config from "../config/index.ts";
@@ -22,14 +21,15 @@ const uploadOnCloudinary = async (localFilePath: string | undefined) => {
 
     console.log("File uploaded successfully to Cloudinary");
 
+    // console.log(cloudinaryResponse)
+
     return cloudinaryResponse;
   } finally {
     // Remove the temporary local file after the upload attempt,
     // whether the upload succeeds or fails.
     try {
-      console.log(`finally I get a chance to run`)
-    } catch (error) {
       await unlink(localFilePath);
+    } catch (error) {
       console.error("Failed to remove temporary file:", error);
     }
   }

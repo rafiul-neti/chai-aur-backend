@@ -18,6 +18,8 @@ const registerUserController = catchAsync(async (req, res) => {
 
   const { fullName, email, username, password } = req.body;
 
+  // console.log(req.files);
+
   if (
     [fullName, email, username, password].some((field) => field.trim() === "")
   ) {
@@ -49,12 +51,15 @@ const registerUserController = catchAsync(async (req, res) => {
 
   const user = await User.create({
     fullName,
-    avatar: avatar?.url,
-    coverImage: coverImage?.url || "",
+    avatar: avatar?.secure_url,
+    coverImage: coverImage?.secure_url || "",
     username: username.toLowerCase(),
+    email,
+    password,
   });
 
   const createdUser = await User.findById(user._id).select(
+    // excluding the password and refreshToken fields from the response
     "-password -refreshToken",
   );
 

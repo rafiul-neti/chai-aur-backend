@@ -27,8 +27,9 @@ const uploadOnCloudinary = async (localFilePath: string | undefined) => {
     // Remove the temporary local file after the upload attempt,
     // whether the upload succeeds or fails.
     try {
-      await unlink(localFilePath);
+      console.log(`finally I get a chance to run`)
     } catch (error) {
+      await unlink(localFilePath);
       console.error("Failed to remove temporary file:", error);
     }
   }

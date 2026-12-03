@@ -15,10 +15,11 @@ const catchAsync = (fn: RequestHandler) => {
 };
 */
 
-const catchAsync =
-  (func: RequestHandler) =>
-  (req: Request, res: Response, next: NextFunction) => {
+// higher order function, takes a function as parameter and also returns a function
+const catchAsync = (func: RequestHandler) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(func(req, res, next)).catch((err) => next(err));
   };
+};
 
 export default catchAsync;

@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/complexity/useArrowFunction: <explanations> */
 import multer from "multer";
 
 const storage = multer.diskStorage({

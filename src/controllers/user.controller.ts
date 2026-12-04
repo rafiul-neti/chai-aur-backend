@@ -1,9 +1,41 @@
+import { cookiesOptions } from "../constants.ts";
 import { User } from "../models/user.model.ts";
 import type { UploadedFiles } from "../types/upload-files.types.ts";
+import type {
+  ILoginUserPayload,
+  IRegisterUserPayload,
+} from "../types/user.types.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
 import catchAsync from "../utils/catchAsync.ts";
 import uploadOnCloudinary from "../utils/cloudinary.ts";
+
+const generateAccessAndRefreshTokens = async (userId: string) => {
+  try {
+    const user = await User.findById(userId);
+
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    const accessToken = user.generateAccessToken();
+    const refreshToken = user.generateRefreshToken();
+
+    user.refreshToken = refreshToken;
+    await user.save({ validateBeforeSave: false });
+
+    return { accessToken, refreshToken };
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+
+    throw new ApiError(
+      500,
+      "Something went wrong while generating access and refresh tokens",
+    );
+  }
+};
 
 const registerUserController = catchAsync(async (req, res) => {
   // get user details from client
@@ -16,7 +48,8 @@ const registerUserController = catchAsync(async (req, res) => {
   // check for user creation
   // return response
 
-  const { fullName, email, username, password } = req.body;
+  const { fullName, email, username, password }: IRegisterUserPayload =
+    req.body;
 
   // console.log(req.files);
 
@@ -74,4 +107,75 @@ const registerUserController = catchAsync(async (req, res) => {
     );
 });
 
-export { registerUserController };
+const loginUserController = catchAsync(async (req, res) => {
+  // extract data from req.body (username/email, password)
+  // find the user with the email or username
+  // password check
+  // access and refresh token
+  // send those tokens in cookie
+
+  const { password, email, username }: ILoginUserPayload = req.body;
+
+  if (!(email || username)) {
+    throw new ApiError(400, "username or email is required");
+  }
+
+  const existingUser = await User.findOne({
+    // find the user based on the data user sent (either email or username)
+    $or: [{ username }, { email }],
+  });
+
+  if (!existingUser) {
+    throw new ApiError(404, "user does not exist");
+  }
+
+  const isPasswordValid = await existingUser.isPasswordCorrect(password);
+  // The User, created by mongoose in the user.model.ts, here, in this point, it has no access to the custom methods (isPasswordCorrect is one of them) I declared while creating the model in the user.model.ts
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, "invalid user credentials");
+  }
+
+  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(
+    existingUser._id.toString(),
+  );
+
+  const loggedInUser = await User.findById(existingUser._id).select(
+    "-password -refreshToken",
+  );
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, cookiesOptions)
+    .cookie("refreshToken", refreshToken, cookiesOptions)
+    .json(
+      new ApiResponse(200, true, "user logged in successfully", {
+        user: loggedInUser,
+        accessToken,
+        refreshToken,
+      }),
+    );
+});
+
+const logoutUserController = catchAsync(async (req, res) => {
+  // biome-ignore lint/style/noNonNullAssertion: <in this point, request must have a user object>
+  const { _id } = req.user!;
+
+  await User.findByIdAndUpdate(
+    _id,
+    {
+      $set: {
+        refreshToken: undefined,
+      },
+    },
+    { new: true },
+  );
+
+  return res
+    .status(200)
+    .clearCookie("accessToken", cookiesOptions)
+    .clearCookie("refreshToken", cookiesOptions)
+    .json(new ApiResponse(200, true, "User logged out", {}));
+});
+
+export { loginUserController, logoutUserController, registerUserController };

@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { registerUserController } from "../controllers/user.controller.ts";
+import {
+  loginUserController,
+  logoutUserController,
+  registerUserController,
+} from "../controllers/user.controller.ts";
+import { verifyJwt } from "../middlewares/auth.middleware.ts";
 import { upload } from "../middlewares/multer.middleware.ts";
 
 const router = Router();
@@ -17,5 +22,10 @@ router.route("/register").post(
   ]),
   registerUserController,
 );
+
+router.route("/login").post(loginUserController);
+
+// secure routes
+router.route("/logout").post(verifyJwt, logoutUserController);
 
 export const UserRoutes = router;

@@ -4,8 +4,10 @@ import { cookiesOptions } from "../constants.ts";
 import { User } from "../models/user.model.ts";
 import type { UploadedFiles } from "../types/upload-files.types.ts";
 import type {
+  IChangeCurrentPasswordPayload,
   ILoginUserPayload,
   IRegisterUserPayload,
+  IUpdateAccountDetailsPayload,
 } from "../types/user.types.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
@@ -218,9 +220,123 @@ const refreshAccessTokenController = catchAsync(async (req, res) => {
     );
 });
 
+const changeCurrentPassword = catchAsync(async (req, res) => {
+  const { newPassword, oldPassword } =
+    req.body as IChangeCurrentPasswordPayload;
+
+  const user = await User.findById(req.user?._id);
+  if (!user) {
+    throw new ApiError(400, "Couldn't find the user. Please login again.");
+  }
+
+  const ispasswordCorrect = await user?.isPasswordCorrect(oldPassword);
+
+  if (!ispasswordCorrect) {
+    throw new ApiError(400, "Invalid old passsword");
+  }
+
+  user.password = newPassword;
+  await user.save({ validateBeforeSave: false });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, true, "Password changed successfully", {}));
+});
+
+const getCurrentUserController = catchAsync(async (req, res) => {
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Current user retrieved successfully",
+        req.user,
+      ),
+    );
+});
+
+const updateAccountDetailsController = catchAsync(async (req, res) => {
+  const { email, fullName } = req.body as IUpdateAccountDetailsPayload;
+
+  if (!email || !fullName) {
+    throw new ApiError(400, "Full name or email is required.");
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user?._id,
+    {
+      $set: {
+        fullName,
+        email,
+      },
+    },
+    { returnDocument: "after" },
+  ).select("-password");
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, true, "Account details updated successfully", user),
+    );
+});
+
+const updateUserAvatarContoller = catchAsync(async (req, res) => {
+  const avatarLocalPath = req.file?.path;
+
+  if (!avatarLocalPath) {
+    throw new ApiError(400, "Avatar file is missing");
+  }
+
+  const avatar = await uploadOnCloudinary(avatarLocalPath);
+
+  if (!avatar?.secure_url) {
+    throw new ApiError(500, "Error while uploading on cloudinary.");
+  }
+
+  const updateAvatar = await User.findByIdAndUpdate(
+    req.user?._id,
+    {
+      $set: { avatar: avatar.secure_url },
+    },
+    { returnDocument: "after" },
+  ).select("-password");
+
+  return res.status(200).json(new ApiResponse(200, true, "Updated avatar successfully", updateAvatar));
+});
+
+const updateUserCoverImageContoller = catchAsync(async (req, res) => {
+  const coverImageLocalPath = req.file?.path;
+
+  if (!coverImageLocalPath) {
+    throw new ApiError(400, "Cover image file is missing");
+  }
+
+  const coverImage = await uploadOnCloudinary(coverImageLocalPath);
+
+  if (!coverImage?.secure_url) {
+    throw new ApiError(500, "Error while uploading on cloudinary.");
+  }
+
+  const updateCoverImage = await User.findByIdAndUpdate(
+    req.user?._id,
+    {
+      $set: { coverImage: coverImage.secure_url },
+    },
+    { returnDocument: "after" },
+  ).select("-password");
+
+  return res.status(200).json(new ApiResponse(200, true, "Cover image updated successfully", updateCoverImage));
+});
+
 export {
+  changeCurrentPassword,
+  getCurrentUserController,
   loginUserController,
   logoutUserController,
   refreshAccessTokenController,
   registerUserController,
+  updateAccountDetailsController,
+  updateUserAvatarContoller,
+  updateUserCoverImageContoller,
 };

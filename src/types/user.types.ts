@@ -10,3 +10,13 @@ export interface ILoginUserPayload {
   email?: string;
   password: string;
 }
+
+export interface IChangeCurrentPasswordPayload {
+  oldPassword: string;
+  newPassword: string;
+}
+
+export interface IUpdateAccountDetailsPayload {
+  fullName: string;
+  email: string;
+}

@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   loginUserController,
   logoutUserController,
+  refreshAccessTokenController,
   registerUserController,
 } from "../controllers/user.controller.ts";
 import { verifyJwt } from "../middlewares/auth.middleware.ts";
@@ -27,5 +28,6 @@ router.route("/login").post(loginUserController);
 
 // secure routes
 router.route("/logout").post(verifyJwt, logoutUserController);
+router.route("/refresh-token").post(refreshAccessTokenController);
 
 export const UserRoutes = router;

@@ -1,3 +1,5 @@
+import jwt, { type JwtPayload } from "jsonwebtoken";
+import config from "../config/index.ts";
 import { cookiesOptions } from "../constants.ts";
 import { User } from "../models/user.model.ts";
 import type { UploadedFiles } from "../types/upload-files.types.ts";
@@ -130,7 +132,7 @@ const loginUserController = catchAsync(async (req, res) => {
   }
 
   const isPasswordValid = await existingUser.isPasswordCorrect(password);
-  // The User, created by mongoose in the user.model.ts, here, in this point, it has no access to the custom methods (isPasswordCorrect is one of them) I declared while creating the model in the user.model.ts
+  // The User, created by mongoose in the user.model.ts. Here, in this point, it has no access to the custom methods (isPasswordCorrect is one of them) I declared while creating the model in the user.model.ts
 
   if (!isPasswordValid) {
     throw new ApiError(401, "invalid user credentials");
@@ -178,4 +180,47 @@ const logoutUserController = catchAsync(async (req, res) => {
     .json(new ApiResponse(200, true, "User logged out", {}));
 });
 
-export { loginUserController, logoutUserController, registerUserController };
+const refreshAccessTokenController = catchAsync(async (req, res) => {
+  const incomingRefreshToken =
+    req.cookies.refreshToken || req.body.refreshToken;
+
+  if (!incomingRefreshToken) {
+    throw new ApiError(401, "Unauthorized request");
+  }
+
+  const decodedToken = jwt.verify(
+    incomingRefreshToken,
+    config.refresh_token_secret as string,
+  ) as JwtPayload;
+
+  const user = await User.findById(decodedToken?._id);
+
+  if (!user) {
+    throw new ApiError(401, "Invalid refresh token");
+  }
+
+  if (incomingRefreshToken !== user?.refreshToken) {
+    throw new ApiError(401, "Refresh token is expired or used");
+  }
+
+  const { accessToken, refreshToken: newRefreshToken } =
+    await generateAccessAndRefreshTokens(user._id.toString());
+
+  return res
+    .status(200)
+    .cookie("accessToken", accessToken, cookiesOptions)
+    .cookie("refreshToken", newRefreshToken, cookiesOptions)
+    .json(
+      new ApiResponse(200, true, "Access token refreshed", {
+        accessToken,
+        refreshToken: newRefreshToken,
+      }),
+    );
+});
+
+export {
+  loginUserController,
+  logoutUserController,
+  refreshAccessTokenController,
+  registerUserController,
+};

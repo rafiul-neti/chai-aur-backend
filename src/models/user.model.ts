@@ -23,7 +23,28 @@ interface IUserMethods {
   generateRefreshToken(): string;
 }
 
-const userSchema = new Schema<IUser, Model<IUser>, IUserMethods>(
+/*
+ * Mongoose Schema accepts 3 important generic types here:
+ *
+ * 1. IUser: Defines the structure of the document (fields and their types).
+ *
+ * 2. mongoose.Model<IUser>: Defines the Mongoose Model type associated
+ *    with this schema. We can customize it later if we add static methods.
+ *
+ * 3. IUserMethods: Defines custom methods that belong to individual
+ *    documents, so we can call them directly on a user document.
+ *
+ * In short:
+ * IUser       = What data a User model has.
+ * Model       = What the User model can do.
+ * IUserMethods = What an individual User document can do.
+ */
+
+const userSchema = new Schema<
+  IUser, // IUser → What does a user have?
+  Model<IUser>, // Model → What can the User model do? (e.g., static methods)
+  IUserMethods // IUserMethods → What can an individual user do? (e.g., check password, generate tokens)
+>(
   {
     username: {
       type: String,
@@ -79,7 +100,7 @@ userSchema.pre("save", async function () {
 
 userSchema.methods.isPasswordCorrect = async function (password: string) {
   /*
-   * Mongoose methods are custom (made by the developer, means I, Rafiul) functions attached to individual documents.
+   * Mongoose methods are custom (made by the developer) functions attached to individual documents.
    * They let us define reusable logic related to a document's data.
    * We can call them directly on a document, e.g., user.isPasswordCorrect().
    * Benefits: keeps related logic inside the model, avoids repeating code,

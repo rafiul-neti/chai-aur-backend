@@ -404,7 +404,7 @@ const getUserChannelProfileController = catchAsync(async (req, res) => {
 
   const channel = await User.aggregate(pipeline);
 
-  console.log(channel);
+  // console.log(channel);
 
   if (!channel?.length) {
     throw new ApiError(404, "channel does not exist");
@@ -422,10 +422,68 @@ const getUserChannelProfileController = catchAsync(async (req, res) => {
     );
 });
 
+const getWatchHistoryController = catchAsync(async (req, res) => {
+  const pipeline: PipelineStage[] = [
+    {
+      $match: {
+        _id: new Types.ObjectId(req.user?._id),
+      },
+    },
+    {
+      $lookup: {
+        from: "videos",
+        localField: "watchHistory",
+        foreignField: "_id",
+        as: "watchHistory",
+        pipeline: [
+          {
+            $lookup: {
+              from: "users",
+              localField: "owner",
+              foreignField: "_id",
+              as: "owner",
+              pipeline: [
+                {
+                  $project: {
+                    fullName: 1,
+                    username: 1,
+                    avatar: 1,
+                  },
+                },
+              ],
+            },
+          },
+          {
+            $addFields: {
+              owner: {
+                $first: "$owner",
+              },
+            },
+          },
+        ],
+      },
+    },
+  ];
+
+  const user = await User.aggregate(pipeline);
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "watch history fetched successfully",
+        user[0].watchHistory,
+      ),
+    );
+});
+
 export {
   changeCurrentPassword,
   getCurrentUserController,
   getUserChannelProfileController,
+  getWatchHistoryController,
   loginUserController,
   logoutUserController,
   refreshAccessTokenController,

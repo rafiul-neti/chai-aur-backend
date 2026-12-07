@@ -1,4 +1,5 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
+import { type PipelineStage, Types } from "mongoose";
 import config from "../config/index.ts";
 import { cookiesOptions } from "../constants.ts";
 import { User } from "../models/user.model.ts";
@@ -302,7 +303,11 @@ const updateUserAvatarContoller = catchAsync(async (req, res) => {
     { returnDocument: "after" },
   ).select("-password");
 
-  return res.status(200).json(new ApiResponse(200, true, "Updated avatar successfully", updateAvatar));
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, true, "Updated avatar successfully", updateAvatar),
+    );
 });
 
 const updateUserCoverImageContoller = catchAsync(async (req, res) => {
@@ -326,12 +331,101 @@ const updateUserCoverImageContoller = catchAsync(async (req, res) => {
     { returnDocument: "after" },
   ).select("-password");
 
-  return res.status(200).json(new ApiResponse(200, true, "Cover image updated successfully", updateCoverImage));
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Cover image updated successfully",
+        updateCoverImage,
+      ),
+    );
+});
+
+const getUserChannelProfileController = catchAsync(async (req, res) => {
+  const { username } = req.params;
+
+  if (typeof username !== "string" || username.trim()) {
+    throw new ApiError(400, "username is missing");
+  }
+
+  const viewerId = req.user?._id
+    ? new Types.ObjectId(String(req.user._id))
+    : null;
+
+  const pipeline: PipelineStage[] = [
+    {
+      $match: { username: username.trim().toLowerCase() },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "channel",
+        as: "subscribers",
+      },
+    },
+    {
+      $lookup: {
+        from: "subscriptions",
+        localField: "_id",
+        foreignField: "subscriber",
+        as: "subcribedTo",
+      },
+    },
+    {
+      $addFields: {
+        subscribersCount: {
+          $size: "$subscribers",
+        },
+        channelsSubscribedToCount: {
+          $size: "$subcribedTo",
+        },
+        isSubscribed: {
+          $in: [viewerId, "$subscribers.subscriber"],
+        },
+      },
+    },
+    {
+      $project: {
+        fullName: 1,
+        username: 1,
+        subscribersCount: 1,
+        channelsSubscribedToCount: 1,
+        isSubscribed: 1,
+        avatar: 1,
+        coverImage: 1,
+        email: 1,
+        createdAt: 1,
+      },
+    },
+  ];
+
+  const channel = await User.aggregate(pipeline);
+
+  console.log(channel);
+
+  if (!channel?.length) {
+    throw new ApiError(404, "channel does not exist");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "user channel fetched successfully",
+        channel[0],
+      ),
+    );
 });
 
 export {
   changeCurrentPassword,
   getCurrentUserController,
+  getUserChannelProfileController,
   loginUserController,
   logoutUserController,
   refreshAccessTokenController,

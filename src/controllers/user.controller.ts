@@ -173,7 +173,7 @@ const logoutUserController = catchAsync(async (req, res) => {
         refreshToken: 1, // removes the field from the document
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   return res
@@ -185,7 +185,7 @@ const logoutUserController = catchAsync(async (req, res) => {
 
 const refreshAccessTokenController = catchAsync(async (req, res) => {
   const incomingRefreshToken =
-    req.cookies.refreshToken || req.body.refreshToken;
+    req.cookies?.refreshToken ?? req.body?.refreshToken;
 
   if (!incomingRefreshToken) {
     throw new ApiError(401, "Unauthorized request");

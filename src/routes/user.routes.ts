@@ -56,4 +56,4 @@ router
 
 router.route("/watch-history").get(verifyJwt, getWatchHistoryController);
 
-export const UserRoutes = router;
+export const userRoutes = router;

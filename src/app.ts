@@ -19,9 +19,27 @@ app.use(express.static(path.join(process.cwd(), "/src/public")));
 app.use(cookieParser());
 
 // routes import
-import { UserRoutes } from "./routes/user.routes.ts";
+import {
+  commentRoutes,
+  dashboardRoutes,
+  healthcheckRoutes,
+  likeRoutes,
+  playlistRoutes,
+  subscriptionRoutes,
+  tweetRoutes,
+  userRoutes,
+  videoRoutes,
+} from "./routes/index.ts";
 
 // routes declaration
-app.use("/api/v1/users", UserRoutes);
+app.use("/api/v1/healthcheck", healthcheckRoutes);
+app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/tweets", tweetRoutes);
+app.use("/api/v1/subscriptions", subscriptionRoutes);
+app.use("/api/v1/videos", videoRoutes);
+app.use("/api/v1/comments", commentRoutes);
+app.use("/api/v1/likes", likeRoutes);
+app.use("/api/v1/playlist", playlistRoutes);
+app.use("/api/v1/dashboard", dashboardRoutes);
 
 export default app;

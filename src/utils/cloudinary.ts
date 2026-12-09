@@ -8,7 +8,10 @@ cloudinary.config({
   api_secret: config.cloudinary_api_secret,
 });
 
-const uploadOnCloudinary = async (localFilePath: string | undefined) => {
+const uploadOnCloudinary = async (
+  localFilePath: string | undefined,
+  resource_type?: "auto" | "image" | "video" | "raw",
+) => {
   if (!localFilePath) {
     return null;
   }
@@ -16,7 +19,7 @@ const uploadOnCloudinary = async (localFilePath: string | undefined) => {
   try {
     // Upload the locally stored file to Cloudinary.
     const cloudinaryResponse = await cloudinary.uploader.upload(localFilePath, {
-      resource_type: "auto",
+      resource_type: resource_type ? resource_type : "auto",
     });
 
     console.log("File uploaded successfully to Cloudinary");

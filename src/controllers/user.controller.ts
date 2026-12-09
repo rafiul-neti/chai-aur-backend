@@ -3,7 +3,7 @@ import { type PipelineStage, Types } from "mongoose";
 import config from "../config/index.ts";
 import { cookiesOptions } from "../constants.ts";
 import { User } from "../models/user.model.ts";
-import type { UploadedFiles } from "../types/upload-files.types.ts";
+import type { UploadedFilesWhileRegistering } from "../types/upload-files.types.ts";
 import type {
   IChangeCurrentPasswordPayload,
   ILoginUserPayload,
@@ -61,7 +61,10 @@ const registerUserController = catchAsync(async (req, res) => {
   if (
     [fullName, email, username, password].some((field) => field.trim() === "")
   ) {
-    throw new ApiError(400, "fullname is required");
+    throw new ApiError(
+      400,
+      "fullname, email, username, or password is required",
+    );
   }
 
   const existedUser = await User.findOne({
@@ -72,7 +75,7 @@ const registerUserController = catchAsync(async (req, res) => {
     throw new ApiError(409, "User with email or username already exists.");
   }
 
-  const files = req.files as UploadedFiles | undefined;
+  const files = req.files as UploadedFilesWhileRegistering | undefined;
 
   const avatarLocalPath = files?.avatar?.[0]?.path;
   const coverImageLocalPath = files?.coverImage?.[0]?.path;
@@ -108,7 +111,7 @@ const registerUserController = catchAsync(async (req, res) => {
   return res
     .status(201)
     .json(
-      new ApiResponse(200, true, "User registered successfully", createdUser),
+      new ApiResponse(201, true, "User registered successfully", createdUser),
     );
 });
 

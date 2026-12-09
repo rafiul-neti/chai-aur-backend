@@ -1,7 +1,7 @@
 import { model, Schema, type Types } from "mongoose";
 import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
-interface IVideo {
+export interface IVideo {
   videoFile: string;
   thumbnail: string;
   owner: Types.ObjectId;
@@ -21,7 +21,7 @@ const videoSchema = new Schema<IVideo>(
     owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
     duration: { type: Number, required: true }, // cloudinary
     views: { type: Number, default: 0 },
-    isPublished: { type: Boolean, default: false },
+    isPublished: { type: Boolean, default: true },
   },
   { timestamps: true },
 );

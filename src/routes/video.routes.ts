@@ -28,7 +28,7 @@ router
       },
     ]),
     publishAVideo,
-  );
+  ); 
 
 router
   .route("/:videoId")

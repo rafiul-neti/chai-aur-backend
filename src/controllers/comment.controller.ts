@@ -1,9 +1,34 @@
+import { Types } from "mongoose";
+import { Comment } from "../models/comment.model.ts";
+import ApiError from "../utils/ApiError.ts";
 import catchAsync from "../utils/catchAsync.ts";
+import { getPageLimitSkip } from "../utils/getPageLimitSkip.ts";
 
 const getVideoComments = catchAsync(async (req, res) => {
   //TODO: get all comments for a video
   const { videoId } = req.params;
-  const { page = 1, limit = 10 } = req.query;
+  const queries = req.query;
+
+  if (!videoId) {
+    throw new ApiError(400, "video reference is missing");
+  }
+
+  const page =
+    queries.page && typeof queries.page === "string" ? queries.page : "1";
+  const limit =
+    queries.limit && typeof queries.limit === "string" ? queries.limit : "1";
+
+  const { limitNum, skip } = getPageLimitSkip(page, limit);
+
+  const comments = await Comment.find({
+    _id: new Types.ObjectId(String(videoId)),
+  })
+    .skip(skip)
+    .limit(limitNum);
+
+  console.log(comments);
+
+  res.send("test korar pore asol ta patahbo");
 });
 
 const addComment = catchAsync(async (req, res) => {

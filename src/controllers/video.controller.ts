@@ -1,4 +1,4 @@
-import type { QueryFilter } from "mongoose";
+import { type QueryFilter, Types } from "mongoose";
 import { type IVideo, Video } from "../models/video.model.ts";
 import type { UploadVideo } from "../types/upload-files.types.ts";
 import ApiError from "../utils/ApiError.ts";
@@ -7,45 +7,9 @@ import catchAsync from "../utils/catchAsync.ts";
 import uploadOnCloudinary from "../utils/cloudinary.ts";
 import { getPageLimitSkip } from "../utils/getPageLimitSkip.ts";
 
-const getAllVideos = catchAsync(async (req, res) => {
-  const { query, sortBy, sortType, userId, ...queries } = req.query;
-  //TODO: get all videos based on query, sort, pagination
-  const page =
-    queries.page && typeof queries.page === "string" ? queries.page : "1";
-  const limit =
-    queries.limit && typeof queries.limit === "string" ? queries.limit : "1";
-
-  const { limitNum, skip } = getPageLimitSkip(page, limit);
-
-  const filter: QueryFilter<IVideo> = {};
-  const sortOptions: Record<string, 1 | -1> = {};
-
-  if (query && typeof query === "string") {
-    filter.$or = [
-      { title: { $regex: query.trim(), $options: "i" } },
-      { description: { $regex: query.trim(), $options: "i" } },
-    ];
-  }
-
-  if (sortBy && typeof sortBy === "string") {
-    if (sortType && (sortType === "asc" || sortType === "desc")) {
-      sortOptions[sortBy] = sortType === "asc" ? 1 : -1;
-    }
-  }
-
-  const [videos, total] = await Promise.all([
-    Video.find(filter).sort(sortOptions).skip(skip).limit(limitNum),
-    Video.countDocuments(filter),
-  ]);
-
-  res.send("Just this way ---->");
-});
-
 const publishAVideo = catchAsync(async (req, res) => {
   const { title, description } = req.body;
   const files = req.files as UploadVideo;
-
-  // TODO: get video, upload to cloudinary, create video
 
   if (title.trim() && !title) {
     throw new ApiError(400, "a video must have a title");
@@ -81,11 +45,54 @@ const publishAVideo = catchAsync(async (req, res) => {
     owner: req.user?._id,
   });
 
-  res
+  return res
     .status(201)
     .json(
       new ApiResponse(201, true, "Video uploaded successfully", uploadVideo),
     );
+});
+
+const getAllVideos = catchAsync(async (req, res) => {
+  const { query, sortBy, sortType, userId, ...queries } = req.query;
+  //TODO: get all videos based on query, sort, pagination
+  const page =
+    queries.page && typeof queries.page === "string" ? queries.page : "1";
+  const limit =
+    queries.limit && typeof queries.limit === "string" ? queries.limit : "1";
+
+  const { limitNum, skip } = getPageLimitSkip(page, limit);
+
+  const filter: QueryFilter<IVideo> = {
+    owner: new Types.ObjectId(String(req.user?._id)),
+  };
+  const sortOptions: Record<string, 1 | -1> = {};
+
+  if (query && typeof query === "string") {
+    filter.$or = [
+      { title: { $regex: query.trim(), $options: "i" } },
+      { description: { $regex: query.trim(), $options: "i" } },
+    ];
+  }
+
+  if (sortBy && typeof sortBy === "string") {
+    if (sortType && (sortType === "asc" || sortType === "desc")) {
+      sortOptions[sortBy] = sortType === "asc" ? 1 : -1;
+    }
+  }
+
+  const [videos, total] = await Promise.all([
+    Video.find(filter).sort(sortOptions).skip(skip).limit(limitNum),
+    Video.countDocuments(filter),
+  ]);
+
+  return res.status(200).json(
+    new ApiResponse(200, true, "All videos retrieved successfully", videos, {
+      total,
+      limit: limitNum,
+      currentPage: Number(page),
+      totalPages: Math.ceil(total / limitNum),
+    }),
+  );
 });
 
 const getVideoById = catchAsync(async (req, res) => {

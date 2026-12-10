@@ -58,7 +58,25 @@ const getUserPlaylists = catchAsync(async (req, res) => {
 
 const getPlaylistById = catchAsync(async (req, res) => {
   const { playlistId } = req.params;
-  //TODO: get playlist by id
+
+  if (!isValidObjectId(playlistId)) {
+    throw new ApiError(400, "Invalid playlist reference (ID)");
+  }
+
+  const playlist = await Playlist.findById(playlistId);
+  if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+  }
+
+  if (playlist.playlistCreator.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, true, "Playlist retrieved successfully", playlist),
+    );
 });
 
 const addVideoToPlaylist = catchAsync(async (req, res) => {

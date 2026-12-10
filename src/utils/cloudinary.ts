@@ -39,3 +39,4 @@ const uploadOnCloudinary = async (
 };
 
 export default uploadOnCloudinary;
+export const Cloudinary = cloudinary;

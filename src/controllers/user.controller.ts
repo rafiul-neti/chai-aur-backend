@@ -13,7 +13,7 @@ import type {
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
 import catchAsync from "../utils/catchAsync.ts";
-import uploadOnCloudinary from "../utils/cloudinary.ts";
+import uploadOnCloudinary, { Cloudinary } from "../utils/cloudinary.ts";
 
 const generateAccessAndRefreshTokens = async (userId: string) => {
   try {
@@ -85,15 +85,20 @@ const registerUserController = catchAsync(async (req, res) => {
   }
 
   const avatar = await uploadOnCloudinary(avatarLocalPath);
-  let coverImage = null;
-  if (coverImageLocalPath) {
-    coverImage = await uploadOnCloudinary(coverImageLocalPath);
-  }
+  const coverImage = coverImageLocalPath
+    ? await uploadOnCloudinary(coverImageLocalPath)
+    : null;
 
   const user = await User.create({
     fullName,
-    avatar: avatar?.secure_url,
-    coverImage: coverImage?.secure_url || "",
+    ...(avatar && {
+      avatar: avatar.secure_url,
+      avatarPublicId: avatar.public_id,
+    }),
+    ...(coverImage && {
+      coverImage: coverImage?.secure_url,
+      coverImagePublicId: coverImage.public_id,
+    }),
     username: username.toLowerCase(),
     email,
     password,
@@ -294,17 +299,21 @@ const updateUserAvatarContoller = catchAsync(async (req, res) => {
 
   const avatar = await uploadOnCloudinary(avatarLocalPath);
 
-  if (!avatar?.secure_url) {
+  if (!avatar) {
     throw new ApiError(500, "Error while uploading on cloudinary.");
   }
 
   const updateAvatar = await User.findByIdAndUpdate(
     req.user?._id,
     {
-      $set: { avatar: avatar.secure_url },
+      $set: { avatar: avatar.secure_url, avatarPublicId: avatar.public_id },
     },
     { returnDocument: "after" },
   ).select("-password");
+
+  if (req.user?.avatarPublicId) {
+    Cloudinary.uploader.destroy(req.user?.avatarPublicId); // didn't use 'await' so the user can get an immidiate response
+  }
 
   return res
     .status(200)
@@ -329,10 +338,17 @@ const updateUserCoverImageContoller = catchAsync(async (req, res) => {
   const updateCoverImage = await User.findByIdAndUpdate(
     req.user?._id,
     {
-      $set: { coverImage: coverImage.secure_url },
+      $set: {
+        coverImage: coverImage.secure_url,
+        coverImagePublicId: coverImage.public_id,
+      },
     },
     { returnDocument: "after" },
   ).select("-password");
+
+  if (req.user?.coverImagePublicId) {
+    Cloudinary.uploader.destroy(req.user.coverImagePublicId);
+  }
 
   return res
     .status(200)

@@ -11,6 +11,8 @@ declare global {
         _id: string;
         email: string;
         username: string;
+        avatarPublicId?: string;
+        coverImagePublicId?: string;
         // role: user_role
       };
     }
@@ -43,6 +45,10 @@ export const verifyJwt = catchAsync(async (req, _, next) => {
       _id: user._id.toString(),
       email: user.email,
       username: user.username,
+      ...(user.avatarPublicId && { avatarPublicId: user.avatarPublicId }),
+      ...(user.coverImagePublicId && {
+        coverImagePublicId: user.coverImagePublicId,
+      }),
     };
 
     next();

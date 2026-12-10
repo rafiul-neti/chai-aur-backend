@@ -7,10 +7,11 @@ import {
 import { User } from "../models/user.model.ts";
 import { type IVideo, Video } from "../models/video.model.ts";
 import type { UploadVideo } from "../types/upload-files.types.ts";
+import { IUpdateVideoPayload } from "../types/video.types.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
 import catchAsync from "../utils/catchAsync.ts";
-import uploadOnCloudinary from "../utils/cloudinary.ts";
+import uploadOnCloudinary, { Cloudinary } from "../utils/cloudinary.ts";
 import { getPageLimitSkip } from "../utils/getPageLimitSkip.ts";
 
 const publishAVideo = catchAsync(async (req, res) => {
@@ -200,7 +201,58 @@ const recordVideoView = catchAsync(async (req, res) => {
 
 const updateVideo = catchAsync(async (req, res) => {
   const { videoId } = req.params;
-  //TODO: update video details like title, description, thumbnail
+  const { description, thumbnail, title } = req.body as IUpdateVideoPayload;
+
+  if (!isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid videon reference (ID)");
+  }
+
+  const video = await Video.findById(videoId);
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  if (video.owner.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden access");
+  }
+
+  const updatedThumbnail = thumbnail
+    ? await uploadOnCloudinary(thumbnail.path)
+    : null;
+
+  const updateVideoDetails = await Video.findByIdAndUpdate(
+    videoId,
+    {
+      $set: {
+        ...(title && { title }),
+        ...(description && { description }),
+        ...(updatedThumbnail && {
+          thumbnail: updatedThumbnail.secure_url,
+          thumbnailPublicId: updatedThumbnail.public_id,
+        }),
+      },
+    },
+    { returnDocument: "after" },
+  );
+
+  if (!updateVideoDetails) {
+    throw new ApiError(500, "Couldn't update the video");
+  }
+
+  if (updatedThumbnail) {
+    Cloudinary.uploader.destroy(video.thumbnailPublicId);
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Video updated successfully",
+        updateVideoDetails,
+      ),
+    );
 });
 
 const deleteVideo = catchAsync(async (req, res) => {

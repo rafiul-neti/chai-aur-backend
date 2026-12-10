@@ -10,8 +10,10 @@ interface IUser {
   username: string;
   email: string;
   fullName: string;
-  avatar: string;
-  coverImage: string;
+  avatar?: string;
+  avatarPublicId?: string;
+  coverImage?: string;
+  coverImagePublicId?: string;
   password: string;
   watchHistory: Types.ObjectId[];
   refreshToken: string;
@@ -69,10 +71,15 @@ const userSchema = new Schema<
     },
     avatar: {
       type: String, //cloudinary url
-      required: true,
+    },
+    avatarPublicId: {
+      type: String, // from cloudinary
     },
     coverImage: {
       type: String, //cloudinary url
+    },
+    coverImagePublicId: {
+      type: String, // from cloudinary
     },
     watchHistory: [
       {

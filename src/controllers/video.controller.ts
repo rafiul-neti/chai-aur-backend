@@ -1,4 +1,10 @@
-import { type QueryFilter, Types } from "mongoose";
+import {
+  isValidObjectId,
+  type QueryFilter,
+  startSession,
+  Types,
+} from "mongoose";
+import { User } from "../models/user.model.ts";
 import { type IVideo, Video } from "../models/video.model.ts";
 import type { UploadVideo } from "../types/upload-files.types.ts";
 import ApiError from "../utils/ApiError.ts";
@@ -113,6 +119,85 @@ const getVideoById = catchAsync(async (req, res) => {
     .json(new ApiResponse(200, true, "video fetched successfully", video));
 });
 
+const recordVideoView = catchAsync(async (req, res) => {
+  const { videoId } = req.params;
+
+  if (!isValidObjectId(videoId)) {
+    throw new ApiError(400, "invalid video reference (ID)");
+  }
+
+  let increaseVideoViewCount = null;
+
+  if (req.user?._id) {
+    if (!isValidObjectId(req.user._id)) {
+      throw new ApiError(400, "invalid user reference (ID)");
+    }
+
+    // start a session to create a MongoDB transaction
+    const session = await startSession(); // startSession() is imported from 'mongoose'
+
+    try {
+      await session.withTransaction(async () => {
+        const user = await User.findOneAndUpdate(
+          {
+            _id: new Types.ObjectId(String(req.user?._id)),
+            watchHistory: { $ne: new Types.ObjectId(String(videoId)) },
+          },
+
+          /*
+          * The logic above means:         
+          - Find the user by their ID.
+          - Only match the user if the requested video ID isn't already in their watchHistory.
+
+          * it will help to prevent the view count from increasing if a user has already watched the video
+          */
+
+          { $addToSet: { watchHistory: videoId } },
+          { session },
+        );
+
+        if (!user) {
+          // returning the video with old view count if the user has lready watched it
+          increaseVideoViewCount =
+            await Video.findById(videoId).session(session);
+        }
+
+        if (user) {
+          // increasing the view count only if the user is watching it for the first time
+          increaseVideoViewCount = await Video.findByIdAndUpdate(
+            videoId,
+            { $inc: { views: 1 } },
+            { session, returnDocument: "after" },
+          );
+        }
+      });
+    } catch (error) {
+      console.error("error while recording video view: ", error);
+      throw new ApiError(500, "Failed to record video view");
+    } finally {
+      // end the session
+      await session.endSession();
+    }
+  } else {
+    increaseVideoViewCount = await Video.findByIdAndUpdate(
+      videoId,
+      { $inc: { views: 1 } },
+      { returnDocument: "after" },
+    );
+  }
+
+  res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "updated video view count successfully",
+        increaseVideoViewCount,
+      ),
+    );
+});
+
 const updateVideo = catchAsync(async (req, res) => {
   const { videoId } = req.params;
   //TODO: update video details like title, description, thumbnail
@@ -132,6 +217,7 @@ export {
   getAllVideos,
   getVideoById,
   publishAVideo,
+  recordVideoView,
   togglePublishStatus,
   updateVideo,
 };

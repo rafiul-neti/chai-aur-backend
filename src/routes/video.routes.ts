@@ -4,14 +4,19 @@ import {
   getAllVideos,
   getVideoById,
   publishAVideo,
+  recordVideoView,
   togglePublishStatus,
   updateVideo,
 } from "../controllers/video.controller.ts";
 import { verifyJwt } from "../middlewares/auth.middleware.ts";
 import { upload } from "../middlewares/multer.middleware.ts";
+import { optionalAuth } from "../middlewares/optional-auth.middleware.ts";
 
 const router = Router();
-router.use(verifyJwt); // Apply verifyJWT middleware to all routes in this file
+
+router.post("/:videoId/views", optionalAuth, recordVideoView);
+
+router.use(verifyJwt); // Apply verifyJWT middleware to all the routes below
 
 router
   .route("/")
@@ -28,7 +33,7 @@ router
       },
     ]),
     publishAVideo,
-  ); 
+  );
 
 router
   .route("/:videoId")

@@ -1,6 +1,7 @@
 import { isValidObjectId, Types } from "mongoose";
 import { Comment } from "../models/comment.model.ts";
 import { Like } from "../models/like.model.ts";
+import { Tweet } from "../models/tweet.model.ts";
 import { Video } from "../models/video.model.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
@@ -45,12 +46,12 @@ const toggleCommentLike = catchAsync(async (req, res) => {
   const { commentId } = req.params;
 
   if (!isValidObjectId(commentId)) {
-    throw new ApiError(400, "invalid video refeence (ID)");
+    throw new ApiError(400, "invalid comment refeence (ID)");
   }
 
   const comment = await Comment.findById(commentId);
   if (!comment) {
-    throw new ApiError(404, "Video not found");
+    throw new ApiError(404, "Comment not found");
   }
 
   const filter = {
@@ -79,10 +80,44 @@ const toggleCommentLike = catchAsync(async (req, res) => {
 const toggleTweetLike = catchAsync(async (req, res) => {
   const { tweetId } = req.params;
   //TODO: toggle like on tweet
+
+  if (!isValidObjectId(tweetId)) {
+    throw new ApiError(400, "invalid tweet refeence (ID)");
+  }
+
+  const tweet = await Tweet.findById(tweetId);
+  if (!tweet) {
+    throw new ApiError(404, "tweet not found");
+  }
+
+  const filter = {
+    tweet: tweet._id,
+    likedBy: new Types.ObjectId(req.user?._id),
+  };
+
+  let toggleLike = await Like.findOneAndDelete(filter);
+
+  if (!toggleLike) {
+    toggleLike = await Like.create(filter);
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Tweet like action has done successfully",
+        toggleLike,
+      ),
+    );
 });
 
 const getLikedVideos = catchAsync(async (req, res) => {
   //TODO: get all liked videos
+  const filter = {
+    likedBy: req.user?._id,
+  };
 });
 
 export { getLikedVideos, toggleCommentLike, toggleTweetLike, toggleVideoLike };

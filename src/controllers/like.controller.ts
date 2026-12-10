@@ -44,37 +44,7 @@ const toggleVideoLike = catchAsync(async (req, res) => {
 
 const toggleCommentLike = catchAsync(async (req, res) => {
   const { commentId } = req.params;
-
-  if (!isValidObjectId(commentId)) {
-    throw new ApiError(400, "invalid comment refeence (ID)");
-  }
-
-  const comment = await Comment.findById(commentId);
-  if (!comment) {
-    throw new ApiError(404, "Comment not found");
-  }
-
-  const filter = {
-    comment: comment._id,
-    likedBy: new Types.ObjectId(req.user?._id),
-  };
-
-  let toggleLike = await Like.findOneAndDelete(filter);
-
-  if (!toggleLike) {
-    toggleLike = await Like.create(filter);
-  }
-
-  return res
-    .status(200)
-    .json(
-      new ApiResponse(
-        200,
-        true,
-        "Comment like action has done successfully",
-        toggleLike,
-      ),
-    );
+  //TODO: toggle like on comment
 });
 
 const toggleTweetLike = catchAsync(async (req, res) => {

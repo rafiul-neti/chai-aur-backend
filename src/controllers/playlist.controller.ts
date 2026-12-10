@@ -1,6 +1,7 @@
-import { isValidObjectId } from "mongoose";
+import { isValidObjectId, Types } from "mongoose";
 import { Playlist } from "../models/playlist.model.ts";
 import { User } from "../models/user.model.ts";
+import { Video } from "../models/video.model.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
 import catchAsync from "../utils/catchAsync.js";
@@ -81,11 +82,92 @@ const getPlaylistById = catchAsync(async (req, res) => {
 
 const addVideoToPlaylist = catchAsync(async (req, res) => {
   const { playlistId, videoId } = req.params;
+
+  if (!(isValidObjectId(playlistId) && isValidObjectId(videoId))) {
+    throw new ApiError(400, "Invalid playlist or video reference (ID)");
+  }
+
+  const playlist = await Playlist.findById(playlistId);
+  if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+  }
+
+  const video = await Video.findById(videoId);
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  if (playlist.playlistCreator.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  const addedVideo = await Playlist.findByIdAndUpdate(
+    playlistId,
+    {
+      $addToSet: { videos: new Types.ObjectId(String(videoId)) },
+    },
+    { returnDocument: "after" },
+  );
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Video added to the playlist successfully",
+        addedVideo,
+      ),
+    );
 });
 
 const removeVideoFromPlaylist = catchAsync(async (req, res) => {
   const { playlistId, videoId } = req.params;
-  // TODO: remove video from playlist
+
+  if (!(isValidObjectId(playlistId) && isValidObjectId(videoId))) {
+    throw new ApiError(400, "Invalid playlist or video reference (ID)");
+  }
+
+  const playlist = await Playlist.findById(playlistId);
+  if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+  }
+
+  const video = await Video.findById(videoId);
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  if (playlist.playlistCreator.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  if (
+    !playlist.videos.some((id) =>
+      id.equals(new Types.ObjectId(String(videoId))),
+    )
+  ) {
+    throw new ApiError(404, "Video not found in the Playlist");
+  }
+
+  const removedVideo = await Playlist.findByIdAndUpdate(
+    playlistId,
+    {
+      $pull: { videos: new Types.ObjectId(String(videoId)) },
+    },
+    { returnDocument: "after" },
+  );
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Video removed from the playlist successfully",
+        removedVideo,
+      ),
+    );
 });
 
 const deletePlaylist = catchAsync(async (req, res) => {

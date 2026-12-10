@@ -1,7 +1,7 @@
-import { isValidObjectId, type QueryFilter, Types } from "mongoose";
+import { isValidObjectId, type QueryFilter } from "mongoose";
 import { Comment } from "../models/comment.model.ts";
 import { Video } from "../models/video.model.ts";
-import type { IAddCommentPayLoad } from "../types/comment.types.ts";
+import type { ICommentPayLoad } from "../types/comment.types.ts";
 import type { IComment } from "../types/model.types.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
@@ -10,13 +10,13 @@ import { getPageLimitSkip } from "../utils/getPageLimitSkip.ts";
 
 const addComment = catchAsync(async (req, res) => {
   const { videoId } = req.params;
-  const { content } = req.body as IAddCommentPayLoad;
+  const { content } = req.body as ICommentPayLoad;
 
   if (!isValidObjectId(videoId)) {
     throw new ApiError(400, "video reference is missing (ID)");
   }
 
-  if (!content) {
+  if (content.trim() && !content) {
     throw new ApiError(400, "commnet content is required");
   }
 
@@ -26,7 +26,7 @@ const addComment = catchAsync(async (req, res) => {
   }
 
   const comment = await Comment.create({
-    content,
+    content: content.trim(),
     commenter: req.user?._id,
     video: video._id,
   });
@@ -81,6 +81,53 @@ const getVideoComments = catchAsync(async (req, res) => {
 
 const updateComment = catchAsync(async (req, res) => {
   // TODO: update a comment
+  const { commentId } = req.params;
+  const { content } = req.body as ICommentPayLoad;
+
+  if (!isValidObjectId(commentId)) {
+    throw new ApiError(400, "Invalid comment reference (ID)");
+  }
+
+  if (!content.trim()) {
+    throw new ApiError(400, "comment cannot be empty");
+  }
+
+  const comment = await Comment.findById(commentId);
+
+  if (!comment) {
+    throw new ApiError(404, "Comment not found");
+  }
+
+  if (comment.commenter.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  if (comment.content === content) {
+    throw new ApiError(400, "comment is already up to date");
+  }
+
+  const updatedComment = await Comment.findByIdAndUpdate(
+    comment._id,
+    {
+      $set: { content },
+    },
+    { returnDocument: "after" },
+  );
+
+  if (!updatedComment) {
+    throw new ApiError(500, "error while updating comment");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "commnet updated successfully",
+        updatedComment,
+      ),
+    );
 });
 
 const deleteComment = catchAsync(async (req, res) => {

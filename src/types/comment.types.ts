@@ -1,3 +1,3 @@
-export interface IAddCommentPayLoad {
+export interface ICommentPayLoad {
   content: string;
 }

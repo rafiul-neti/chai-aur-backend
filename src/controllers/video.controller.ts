@@ -7,7 +7,7 @@ import {
 import { User } from "../models/user.model.ts";
 import { type IVideo, Video } from "../models/video.model.ts";
 import type { UploadVideo } from "../types/upload-files.types.ts";
-import { IUpdateVideoPayload } from "../types/video.types.ts";
+import type { IUpdateVideoPayload } from "../types/video.types.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
 import catchAsync from "../utils/catchAsync.ts";
@@ -38,16 +38,19 @@ const publishAVideo = catchAsync(async (req, res) => {
     throw new ApiError(500, "Something went wrong while uploading the video");
   }
 
-  let thumbnail = null;
-  if (thumbnailLocalPath) {
-    thumbnail = await uploadOnCloudinary(thumbnailLocalPath);
-  }
+  const thumbnail = thumbnailLocalPath
+    ? await uploadOnCloudinary(thumbnailLocalPath)
+    : null;
 
   const uploadVideo = await Video.create({
     title,
     description,
-    ...(thumbnail && { thumbnail: thumbnail.secure_url }),
+    ...(thumbnail && {
+      thumbnail: thumbnail.secure_url,
+      thumbnailPublicId: thumbnail.public_id,
+    }),
     videoFile: video.secure_url,
+    videoFilePublicId: video.public_id,
     duration: video.duration,
     owner: req.user?._id,
   });
@@ -204,7 +207,7 @@ const updateVideo = catchAsync(async (req, res) => {
   const { description, thumbnail, title } = req.body as IUpdateVideoPayload;
 
   if (!isValidObjectId(videoId)) {
-    throw new ApiError(400, "Invalid videon reference (ID)");
+    throw new ApiError(400, "Invalid video reference (ID)");
   }
 
   const video = await Video.findById(videoId);
@@ -255,17 +258,75 @@ const updateVideo = catchAsync(async (req, res) => {
     );
 });
 
-const deleteVideo = catchAsync(async (req, res) => {
+const deleteVideoController = catchAsync(async (req, res) => {
   const { videoId } = req.params;
-  //TODO: delete video
+
+  if (!isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid video reference (ID)");
+  }
+
+  const video = await Video.findById(videoId);
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  if (video.owner.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden access");
+  }
+
+  const deletedVideo = await Video.findByIdAndDelete(video._id);
+
+  if (!deletedVideo) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, true, "Video deleted successfully", deletedVideo),
+    );
 });
 
 const togglePublishStatus = catchAsync(async (req, res) => {
   const { videoId } = req.params;
+
+  if (!isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid video reference (ID)");
+  }
+
+  const video = await Video.findById(videoId);
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  if (video.owner.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden access");
+  }
+
+  const toggleStatus = await Video.findByIdAndUpdate(
+    video._id,
+    [{ $set: { isPublished: { $not: "$isPublished" } } }],
+    { updatePipeline: true },
+  );
+
+  if (!toggleStatus) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Video status changed successfully",
+        toggleStatus,
+      ),
+    );
 });
 
 export {
-  deleteVideo,
+  deleteVideoController,
   getAllVideos,
   getVideoById,
   publishAVideo,

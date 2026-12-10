@@ -8,9 +8,8 @@ const connectDB = async () => {
       `${config.database_url}/${DB_NAME}`,
     );
 
-    console.dir(
-      `\n MongoDB connected !! DB HOST: ${connectionInstance.connection.host}`,
-      { depth: null },
+    console.log(
+      `\nMongoDB connected !! DB HOST: ${connectionInstance.connection.host}`,
     );
   } catch (error) {
     console.error("MongoDB connection error: ", error);

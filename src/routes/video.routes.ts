@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {
-  deleteVideo,
+  deleteVideoController,
   getAllVideos,
   getVideoById,
   publishAVideo,
@@ -38,7 +38,7 @@ router
 router
   .route("/:videoId")
   .get(getVideoById)
-  .delete(deleteVideo)
+  .delete(deleteVideoController)
   .patch(upload.single("thumbnail"), updateVideo);
 
 router.route("/toggle/publish/:videoId").patch(togglePublishStatus);

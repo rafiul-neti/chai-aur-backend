@@ -80,7 +80,6 @@ const getVideoComments = catchAsync(async (req, res) => {
 });
 
 const updateComment = catchAsync(async (req, res) => {
-  // TODO: update a comment
   const { commentId } = req.params;
   const { content } = req.body as ICommentPayLoad;
 
@@ -132,6 +131,38 @@ const updateComment = catchAsync(async (req, res) => {
 
 const deleteComment = catchAsync(async (req, res) => {
   // TODO: delete a comment
+  const { commentId } = req.params;
+
+  if (!isValidObjectId(commentId)) {
+    throw new ApiError(400, "Invalid comment reference (ID)");
+  }
+
+  const comment = await Comment.findById(commentId);
+
+  if (!comment) {
+    throw new ApiError(404, "Comment not found");
+  }
+
+  if (comment.commenter.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  const deletedComment = await Comment.findByIdAndDelete(comment._id);
+
+  if (!deletedComment) {
+    throw new ApiError(500, "error while deleting the comment");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "comment deleted successfully",
+        deletedComment,
+      ),
+    );
 });
 
 export { addComment, deleteComment, getVideoComments, updateComment };

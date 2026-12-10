@@ -54,7 +54,7 @@ const publishAVideo = catchAsync(async (req, res) => {
 
 const getAllVideos = catchAsync(async (req, res) => {
   const { query, sortBy, sortType, userId, ...queries } = req.query;
-  //TODO: get all videos based on query, sort, pagination
+
   const page =
     queries.page && typeof queries.page === "string" ? queries.page : "1";
   const limit =
@@ -97,7 +97,20 @@ const getAllVideos = catchAsync(async (req, res) => {
 
 const getVideoById = catchAsync(async (req, res) => {
   const { videoId } = req.params;
-  //TODO: get video by id
+
+  if (!videoId) {
+    throw new ApiError(400, "Invalid video reference.");
+  }
+
+  const video = await Video.findById(new Types.ObjectId(String(videoId)));
+
+  if (!video) {
+    throw new ApiError(500, "Error while fetching the video");
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, true, "video fetched successfully", video));
 });
 
 const updateVideo = catchAsync(async (req, res) => {

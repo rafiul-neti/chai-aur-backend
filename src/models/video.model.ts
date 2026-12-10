@@ -1,18 +1,6 @@
-import { model, Schema, type Types } from "mongoose";
+import { model, Schema } from "mongoose";
 import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
-
-export interface IVideo {
-  videoFile: string;
-  videoFilePublicId: string;
-  thumbnail: string;
-  thumbnailPublicId: string;
-  owner: Types.ObjectId;
-  title: string;
-  description: string;
-  duration: number;
-  views: number;
-  isPublished: boolean;
-}
+import type { IVideo } from "../types/model.types.ts";
 
 const videoSchema = new Schema<IVideo>(
   {

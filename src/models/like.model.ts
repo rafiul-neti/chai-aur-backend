@@ -1,11 +1,7 @@
-import { model, Schema, type Types } from "mongoose";
+import { model, Schema } from "mongoose";
+import type { ILike } from "../types/model.types.ts";
 
-interface ILike {
-  video: Types.ObjectId;
-  comment: Types.ObjectId;
-  tweet: Types.ObjectId;
-  likedBy: Types.ObjectId;
-}
+
 
 const likeSchema = new Schema<ILike>(
   {

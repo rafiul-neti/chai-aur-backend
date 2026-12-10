@@ -1,7 +1,8 @@
-import { isValidObjectId, Types } from "mongoose";
+import { isValidObjectId, type QueryFilter, Types } from "mongoose";
 import { Comment } from "../models/comment.model.ts";
 import { Video } from "../models/video.model.ts";
 import type { IAddCommentPayLoad } from "../types/comment.types.ts";
+import type { IComment } from "../types/model.types.ts";
 import ApiError from "../utils/ApiError.ts";
 import ApiResponse from "../utils/ApiResponse.ts";
 import catchAsync from "../utils/catchAsync.ts";
@@ -36,12 +37,20 @@ const addComment = catchAsync(async (req, res) => {
 });
 
 const getVideoComments = catchAsync(async (req, res) => {
-  //TODO: get all comments for a video
   const { videoId } = req.params;
   const queries = req.query;
 
   if (!isValidObjectId(videoId)) {
     throw new ApiError(400, "video reference is missing");
+  }
+
+  const video = await Video.findById(videoId);
+  if (!video) {
+    throw new ApiError(404, "video not found");
+  }
+
+  if (video.owner.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden access");
   }
 
   const page =
@@ -51,15 +60,23 @@ const getVideoComments = catchAsync(async (req, res) => {
 
   const { limitNum, skip } = getPageLimitSkip(page, limit);
 
-  const comments = await Comment.find({
-    _id: new Types.ObjectId(String(videoId)),
-  })
-    .skip(skip)
-    .limit(limitNum);
+  const filter: QueryFilter<IComment> = {
+    video: video._id,
+  };
 
-  console.log(comments);
+  const [comments, total] = await Promise.all([
+    Comment.find(filter).skip(skip).limit(limitNum),
+    Comment.countDocuments(filter),
+  ]);
 
-  res.send("test korar pore asol ta patahbo");
+  return res.status(200).json(
+    new ApiResponse(200, true, "comments retrieved successfully", comments, {
+      total,
+      limit: limitNum,
+      currentPage: Number(page),
+      totalPages: Math.ceil(total / limitNum),
+    }),
+  );
 });
 
 const updateComment = catchAsync(async (req, res) => {

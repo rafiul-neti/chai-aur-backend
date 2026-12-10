@@ -1,9 +1,5 @@
-import { model, Schema, type Types } from "mongoose";
-
-interface ITweet {
-  content: string;
-  tweetOwner: Types.ObjectId;
-}
+import { model, Schema } from "mongoose";
+import type { ITweet } from "../types/model.types.ts";
 
 const tweetSchema = new Schema<ITweet>(
   {

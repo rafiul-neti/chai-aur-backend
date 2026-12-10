@@ -1,9 +1,6 @@
-import { model, Schema, type Types } from "mongoose";
+import { model, Schema } from "mongoose";
+import type { ISubscription } from "../types/model.types.ts";
 
-interface ISubscription {
-  subscriber: Types.ObjectId;
-  channel: Types.ObjectId;
-}
 
 const subscriptionSchema = new Schema<ISubscription>(
   {

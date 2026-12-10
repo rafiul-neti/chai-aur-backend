@@ -1,11 +1,6 @@
-import { model, Schema, type Types } from "mongoose";
+import { model, Schema } from "mongoose";
 import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
-
-interface IComment {
-  content: string;
-  video: Types.ObjectId;
-  commenter: Types.ObjectId;
-}
+import type { IComment } from "../types/model.types.ts";
 
 const commentSchema = new Schema<IComment>(
   {

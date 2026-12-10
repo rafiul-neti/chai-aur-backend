@@ -5,7 +5,8 @@ import {
   Types,
 } from "mongoose";
 import { User } from "../models/user.model.ts";
-import { type IVideo, Video } from "../models/video.model.ts";
+import { Video } from "../models/video.model.ts";
+import type { IVideo } from "../types/model.types.ts";
 import type { UploadVideo } from "../types/upload-files.types.ts";
 import type { IUpdateVideoPayload } from "../types/video.types.ts";
 import ApiError from "../utils/ApiError.ts";

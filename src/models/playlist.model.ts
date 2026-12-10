@@ -1,11 +1,5 @@
-import { model, Schema, type Types } from "mongoose";
-
-interface IPlaylist {
-  name: string;
-  description: string;
-  videos: Types.ObjectId[];
-  playlistCreator: Types.ObjectId;
-}
+import { model, Schema } from "mongoose";
+import type { IPlaylist } from "../types/model.types.ts";
 
 const playlistSchema = new Schema<IPlaylist>(
   {

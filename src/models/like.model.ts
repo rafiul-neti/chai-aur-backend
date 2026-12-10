@@ -1,8 +1,6 @@
 import { model, Schema } from "mongoose";
 import type { ILike } from "../types/model.types.ts";
 
-
-
 const likeSchema = new Schema<ILike>(
   {
     video: { type: Schema.Types.ObjectId, ref: "Video" },

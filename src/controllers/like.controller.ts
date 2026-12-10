@@ -1,9 +1,43 @@
+import { isValidObjectId, Types } from "mongoose";
+import { Like } from "../models/like.model.ts";
+import { Video } from "../models/video.model.ts";
+import ApiError from "../utils/ApiError.ts";
+import ApiResponse from "../utils/ApiResponse.ts";
 import catchAsync from "../utils/catchAsync.ts";
-
 
 const toggleVideoLike = catchAsync(async (req, res) => {
   const { videoId } = req.params;
-  //TODO: toggle like on video
+
+  if (!isValidObjectId(videoId)) {
+    throw new ApiError(400, "invalid video refeence (ID)");
+  }
+
+  const video = await Video.findById(videoId);
+  if (!video) {
+    throw new ApiError(404, "Video not found");
+  }
+
+  const filter = {
+    video: video._id,
+    likedBy: new Types.ObjectId(req.user?._id),
+  };
+
+  let toggleLike = await Like.findOneAndDelete(filter);
+
+  if (!toggleLike) {
+    toggleLike = await Like.create(filter);
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Video like action has done successfully",
+        toggleLike,
+      ),
+    );
 });
 
 const toggleCommentLike = catchAsync(async (req, res) => {
@@ -20,4 +54,4 @@ const getLikedVideos = catchAsync(async (req, res) => {
   //TODO: get all liked videos
 });
 
-export { toggleCommentLike, toggleTweetLike, toggleVideoLike, getLikedVideos };
+export { getLikedVideos, toggleCommentLike, toggleTweetLike, toggleVideoLike };

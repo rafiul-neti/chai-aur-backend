@@ -84,10 +84,18 @@ const toggleTweetLike = catchAsync(async (req, res) => {
 });
 
 const getLikedVideos = catchAsync(async (req, res) => {
-  //TODO: get all liked videos
   const filter = {
     likedBy: req.user?._id,
+    video: { $ne: null },
   };
+
+  const likedVideos = await Like.find(filter);
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, true, "Retrieved all liked videos", likedVideos),
+    );
 });
 
 export { getLikedVideos, toggleCommentLike, toggleTweetLike, toggleVideoLike };

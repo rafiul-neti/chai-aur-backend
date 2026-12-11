@@ -98,7 +98,31 @@ const updateTweet = catchAsync(async (req, res) => {
 });
 
 const deleteTweet = catchAsync(async (req, res) => {
-  //TODO: delete tweet
+  const { tweetId } = req.params;
+
+  if (!isValidObjectId(tweetId)) {
+    throw new ApiError(400, "Invalid tweet reference (ID)");
+  }
+
+  const tweet = await Tweet.findById(tweetId);
+  if (!tweet) {
+    throw new ApiError(404, "Tweet not found");
+  }
+
+  if (tweet.tweetOwner.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  const deletedTweet = await Tweet.findByIdAndDelete(tweet._id);
+  if (!deletedTweet) {
+    throw new ApiError(500, "Failed to delete the tweet.");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, true, "Tweet deleted successfully", deletedTweet),
+    );
 });
 
 export { createTweet, deleteTweet, getUserTweets, updateTweet };

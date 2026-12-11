@@ -7,7 +7,6 @@ import catchAsync from "../utils/catchAsync.ts";
 
 const toggleSubscription = catchAsync(async (req, res) => {
   const { channelId } = req.params;
-  // TODO: toggle subscription
 
   if (!isValidObjectId(channelId)) {
     throw new ApiError(400, "invalid channel reference (ID)");
@@ -44,6 +43,25 @@ const toggleSubscription = catchAsync(async (req, res) => {
 // controller to return subscriber list of a channel
 const getUserChannelSubscribers = catchAsync(async (req, res) => {
   const { channelId } = req.params;
+
+  if (!isValidObjectId(channelId)) {
+    throw new ApiError(400, "invalid channel reference (ID)");
+  }
+
+  const channel = await User.findById(channelId);
+  if (!channel) {
+    throw new ApiError(404, "Channel not found");
+  }
+
+  if (channel._id.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  const subscribers = await Subscription.find({ channel: channelId });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, true, "Subscribers retrieved", subscribers));
 });
 
 // controller to return channel list to which user has subscribed

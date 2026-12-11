@@ -67,6 +67,25 @@ const getUserChannelSubscribers = catchAsync(async (req, res) => {
 // controller to return channel list to which user has subscribed
 const getSubscribedChannels = catchAsync(async (req, res) => {
   const { subscriberId } = req.params;
+
+  if (!isValidObjectId(subscriberId)) {
+    throw new ApiError(400, "invalid subscriber reference (ID)");
+  }
+
+  const user = await User.findById(subscriberId);
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  if (user._id.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  const channels = await Subscription.find({ subscriber: subscriberId });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, true, "Channels retrieved", channels));
 });
 
 export { getSubscribedChannels, getUserChannelSubscribers, toggleSubscription };

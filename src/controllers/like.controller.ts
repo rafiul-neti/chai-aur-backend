@@ -11,7 +11,7 @@ const toggleVideoLike = catchAsync(async (req, res) => {
   const { videoId } = req.params;
 
   if (!isValidObjectId(videoId)) {
-    throw new ApiError(400, "invalid video refeence (ID)");
+    throw new ApiError(400, "invalid video reference (ID)");
   }
 
   const video = await Video.findById(videoId);
@@ -46,7 +46,7 @@ const toggleCommentLike = catchAsync(async (req, res) => {
   const { commentId } = req.params;
 
   if (!isValidObjectId(commentId)) {
-    throw new ApiError(400, "invalid tweet refeence (ID)");
+    throw new ApiError(400, "invalid tweet reference (ID)");
   }
 
   const comment = await Comment.findById(commentId);
@@ -81,7 +81,7 @@ const toggleTweetLike = catchAsync(async (req, res) => {
   const { tweetId } = req.params;
 
   if (!isValidObjectId(tweetId)) {
-    throw new ApiError(400, "invalid tweet refeence (ID)");
+    throw new ApiError(400, "invalid tweet reference (ID)");
   }
 
   const tweet = await Tweet.findById(tweetId);

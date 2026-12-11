@@ -130,7 +130,6 @@ const updateComment = catchAsync(async (req, res) => {
 });
 
 const deleteComment = catchAsync(async (req, res) => {
-  // TODO: delete a comment
   const { commentId } = req.params;
 
   if (!isValidObjectId(commentId)) {

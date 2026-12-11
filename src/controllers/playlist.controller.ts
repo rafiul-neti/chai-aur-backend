@@ -172,13 +172,89 @@ const removeVideoFromPlaylist = catchAsync(async (req, res) => {
 
 const deletePlaylist = catchAsync(async (req, res) => {
   const { playlistId } = req.params;
-  // TODO: delete playlist
+
+  if (!isValidObjectId(playlistId)) {
+    throw new ApiError(400, "Invalid playlist reference (ID)");
+  }
+
+  const playlist = await Playlist.findById(playlistId);
+  if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+  }
+
+  if (playlist.playlistCreator.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  const deletedPlaylist = await Playlist.findByIdAndDelete(playlist._id);
+
+  if (!deletedPlaylist) {
+    throw new ApiError(500, "error while deleting the playlist");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Playlist deleted successfully",
+        deletedPlaylist,
+      ),
+    );
 });
 
 const updatePlaylist = catchAsync(async (req, res) => {
   const { playlistId } = req.params;
+
+  if (!req.body || Object.keys(req.body).length === 0) {
+    throw new ApiError(400, "Name or Description is required");
+  }
+
   const { name, description } = req.body;
-  //TODO: update playlist
+
+  if (!isValidObjectId(playlistId)) {
+    throw new ApiError(400, "Invalid playlist reference (ID)");
+  }
+
+  if (!(name.trim() || description.trim())) {
+    throw new ApiError(400, "Name or Description is required");
+  }
+
+  const playlist = await Playlist.findById(playlistId);
+  if (!playlist) {
+    throw new ApiError(404, "Playlist not found");
+  }
+
+  if (playlist.playlistCreator.toString() !== req.user?._id) {
+    throw new ApiError(403, "Forbidden");
+  }
+
+  const updatedPlaylist = await Playlist.findByIdAndUpdate(
+    playlist._id,
+    {
+      $set: {
+        ...(name && { name }),
+        ...(description && { description }),
+      },
+    },
+    { returnDocument: "after" },
+  );
+
+  if (!updatedPlaylist) {
+    throw new ApiError(500, "Failed to update the video");
+  }
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        true,
+        "Playlist updated successfully",
+        updatedPlaylist,
+      ),
+    );
 });
 
 export {

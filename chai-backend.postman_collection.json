@@ -1,0 +1,1065 @@
+{
+  "info": {
+    "_postman_id": "9d9ad508-d35d-4bde-8bd7-79f8f05a0004",
+    "name": "Chai-backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "56223946",
+    "_collection_link": "https://go.postman.co/collection/56223946-9d9ad508-d35d-4bde-8bd7-79f8f05a0004?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "User",
+      "item": [
+        {
+          "name": "User Register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fullName",
+                  "value": "Rafiul3",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "irafiul210@gmail.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "12345678",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "chaiaurbackend",
+                  "type": "text"
+                },
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ]
+                },
+                {
+                  "key": "coverImage",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/apple-touch-icon.png"
+                  ]
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/users/register",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "users",
+                "register"
+              ]
+            },
+            "description": "## User Register\n\nRegisters a new user account. Send the details as `multipart/form-data` (the request includes file uploads).\n\n**Endpoint:** `POST {{chai-backend}}/users/register`\n\n### Body parameters (form-data)\n\n| Key | Type | Required | Description |\n|---|---|---|---|\n| `fullName` | text | Yes | The user's full name. |\n| `email` | text | Yes | The user's email address. Must be unique. |\n| `username` | text | Yes | The unique username for the account. |\n| `password` | text | Yes | The account password. |\n| `avatar` | file | Yes | Profile picture image file. |\n| `coverImage` | file | No | Cover/banner image file. |\n\n### Notes\n- Do not set the `Content-Type` header manually. Postman sets the multipart boundary automatically.\n- The file paths in the sample are local to the author's machine. Select your own image files before sending.\n- Registering a username or email that already exists is expected to fail with a conflict error.\n- No authentication is required for this endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "User Login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"irafiul211@gmail.com\",\r\n    \"password\" : \"12345678\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/users/login",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "description": "# User Login\n\nAuthenticates a user with email and password and returns the user profile plus JWT tokens.\n\n**Endpoint:** `POST {{chai-backend}}/users/login`\n\n## Request body (JSON)\n| Field | Type | Required | Description |\n|---|---|---|---|\n| email | string | Yes | Registered email address of the user |\n| password | string | Yes | The user's password |\n\n```json\n{\n  \"email\": \"user@example.com\",\n  \"password\": \"your-password\"\n}\n```\n\n## Successful response (200 OK)\n```json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"user logged in successfully\",\n  \"data\": {\n    \"user\": { \"_id\": \"...\", \"username\": \"...\", \"email\": \"...\" },\n    \"accessToken\": \"<JWT access token>\",\n    \"refreshToken\": \"<JWT refresh token>\"\n  }\n}\n```\n\n- `data.user`: the authenticated user's id, username and email.\n- `data.accessToken`: short-lived JWT used to authorize subsequent requests (e.g. as a Bearer token).\n- `data.refreshToken`: longer-lived JWT used to obtain a new access token.\n\n## Notes\n- No authentication is required to call this endpoint.\n- Invalid or missing credentials return an error response instead of tokens."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/users/logout",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "users",
+                "logout"
+              ]
+            },
+            "description": "## Logout User\n\nLogs out the currently authenticated user.\n\n**Endpoint:** `POST {{chai-backend}}/users/logout`\n\n### Request\n\n- The user must be logged in. Run the User Login request first so the session is available.\n    \n\n### Response\n\n- `200 OK` on success:\n    \n\n``` json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"User logged out\",\n  \"data\": null\n}\n\n ```\n\n- `data` is `null` on a successful logout."
+          },
+          "response": []
+        },
+        {
+          "name": "Get New Access Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/users/refresh-token",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "users",
+                "refresh-token"
+              ]
+            },
+            "description": "## Get New Access Token\n\nIssues a new access token (and a rotated refresh token) so the user can stay signed in without logging in again.\n\n**Endpoint:** `POST {{chai-backend}}/users/refresh-token`\n\n### Request\n- No request body is required.\n- The refresh token issued at login is expected to be sent with the request (typically via the `refreshToken` cookie set by the login endpoint).\n\n### Response\n`200 OK`\n```json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"Access token refreshed\",\n  \"data\": {\n    \"accessToken\": \"<JWT>\",\n    \"refreshToken\": \"<JWT>\"\n  }\n}\n```\n- `data.accessToken`: short-lived JWT used to authorize API calls.\n- `data.refreshToken`: new, longer-lived JWT for obtaining future access tokens.\n\n### Notes\n- Call this when an access token has expired.\n- An invalid or expired refresh token will result in an error response, and the user must log in again."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\": \"Nice video. I can't believe it was made by an AI.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/comments/6b1a4e5d358fc29e8ad2a44e",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "comments",
+                "6b1a4e5d358fc29e8ad2a44e"
+              ]
+            },
+            "description": "Adds a comment to a video.\n\n**Endpoint:** `POST {{chai-backend}}/comments/:videoId`\n\n**Path parameter**\n- `videoId`: ID of the video to comment on (the example uses `6b1a4e5d358fc29e8ad2a44e`).\n\n**Body (JSON)**\n- `content` (string, required): the comment text.\n\n**Example response (200)**\n```json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"Comment added successfully\",\n  \"data\": {\n    \"content\": \"Nice video. I can't believe it was made by an AI.\",\n    \"commenter\": \"<userId>\",\n    \"video\": \"<videoId>\",\n    \"_id\": \"<commentId>\",\n    \"createdAt\": \"<timestamp>\",\n    \"updatedAt\": \"<timestamp>\",\n    \"__v\": 0\n  }\n}\n```\n\n**Notes**\n- The commenter is taken from the authenticated user, so log in first (see User Login)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Video Comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/comments/6b1a4e5d358fc29e8ad2a44e",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "comments",
+                "6b1a4e5d358fc29e8ad2a44e"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "## Get Video Comments\n\nRetrieves the comments posted on a specific video, with pagination.\n\n**Endpoint:** `GET {{chai-backend}}/comments/:videoId`\n\n### Path parameters\n| Name | Description |\n|------|-------------|\n| videoId | ID of the video whose comments to fetch (for example `6b1a4e5d358fc29e8ad2a44e`). |\n\n### Query parameters (optional)\n| Name | Description |\n|------|-------------|\n| page | Page number to return. Example: `1`. |\n| limit | Number of comments per page. Example: `10`. |\n\nBoth are disabled in the request by default. Enable them to paginate.\n\n### Response (200 OK)\n```json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"comments retrieved successfully\",\n  \"data\": [\n    {\n      \"_id\": \"6b1aa267d55d5db53ae89f1e\",\n      \"content\": \"Nice video.\",\n      \"commenter\": \"6b1a45d95776ad346b56bb24\",\n      \"video\": \"6b1a4e5d358fc29e8ad2a44e\",\n      \"createdAt\": \"2026-12-10T13:00:23.238Z\",\n      \"updatedAt\": \"2026-12-10T13:00:23.238Z\",\n      \"__v\": 0\n    }\n  ],\n  \"pagination\": {\n    \"total\": 2,\n    \"limit\": 1,\n    \"currentPage\": 1,\n    \"totalPages\": 2\n  }\n}\n```\n\n| Field | Description |\n|-------|-------------|\n| data[] | Comments for the video: id, content, commenter (user ID), video (video ID) and timestamps. |\n| pagination | total comments, page size (limit), currentPage and totalPages. |"
+          },
+          "response": []
+        },
+        {
+          "name": "Update A Comment",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\" : \"I made a mistake last time.\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/comments/c/6b1aa267d55d5db53ae89f1e",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "comments",
+                "c",
+                "6b1aa267d55d5db53ae89f1e"
+              ]
+            },
+            "description": "Updates the content of an existing comment.\n\n**Endpoint:** `PATCH {{chai-backend}}/comments/c/:commentId`\n\n**Path parameter**\n- `commentId` (string, required): The ID of the comment to update (e.g. `6b1aa267d55d5db53ae89f1e`).\n\n**Request body (JSON)**\n- `content` (string, required): The new text for the comment.\n\nExample:\n```json\n{\n  \"content\": \"I made a mistake last time.\"\n}\n```\n\n**Successful response (200 OK)**\nReturns the updated comment:\n```json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"commnet updated successfully\",\n  \"data\": {\n    \"_id\": \"6b1aa267d55d5db53ae89f1e\",\n    \"content\": \"I made a mistake last time.\",\n    \"commenter\": \"6b1a45d95776ad346b56bb24\",\n    \"video\": \"6b1a4e5d358fc29e8ad2a44e\",\n    \"createdAt\": \"2026-12-10T13:00:23.238Z\",\n    \"updatedAt\": \"2026-12-12T04:59:23.279Z\",\n    \"__v\": 0\n  }\n}\n```\n\n**Notes**\n- The user must be authenticated, and should be the comment's author.\n- The `{{chai-backend}}` variable holds the base URL of the API."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Comment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/comments/c/6b1aa267d55d5db53ae89f1e",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "comments",
+                "c",
+                "6b1aa267d55d5db53ae89f1e"
+              ]
+            },
+            "description": "## Delete Comment\n\nPermanently deletes a comment by its ID.\n\n**Endpoint:** `DELETE {{chai-backend}}/comments/c/:commentId`\n\n### Path parameters\n\n- `commentId` (string, required): The ID of the comment to delete. In this example it is `6b1aa267d55d5db53ae89f1e`.\n    \n\n### Request body\n\nNone.\n\n### Authentication\n\nRequires an authenticated user (log in with the User Login request first).\n\n### Successful response (200 OK)\n\n``` json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"comment deleted successfully\",\n  \"data\": {\n    \"_id\": \"6b1aa267d55d5db53ae89f1e\",\n    \"content\": \"I made a mistake last time.\",\n    \"commenter\": \"6b1a45d95776ad346b56bb24\",\n    \"video\": \"6b1a4e5d358fc29e8ad2a44e\",\n    \"createdAt\": \"2026-12-10T13:00:23.238Z\",\n    \"updatedAt\": \"2026-12-12T04:59:23.279Z\",\n    \"__v\": 0\n  }\n}\n\n ```\n\nThe `data` object contains the deleted comment: its ID, content, the commenter (user ID) and the video (video ID) it belonged to.\n\n### Notes\n\n- Deletion cannot be undone.\n    \n- Deleting a comment that does not exist will likely return an error response."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Video",
+      "item": [
+        {
+          "name": "Upload Video with Thumbnail",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "videoFile",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/amaz.mp4"
+                  ]
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ]
+                },
+                {
+                  "key": "title",
+                  "value": "This is a super product showing video",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/videos",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "videos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Videos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"irafiul210@gmail.com\",\r\n    \"password\" : \"12345678\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/videos",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "videos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Video by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "videoFile",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/amaz.mp4"
+                  ]
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ]
+                },
+                {
+                  "key": "title",
+                  "value": "This is a super product showing video",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/videos/6b1a46ca268d732d6a1ae74c",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "videos",
+                "6b1a46ca268d732d6a1ae74c"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record video view",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "videoFile",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/amaz.mp4"
+                  ]
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ]
+                },
+                {
+                  "key": "title",
+                  "value": "This is a super product showing video",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/videos/6b1a46ca268d732d6a1ae74c/views",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "videos",
+                "6b1a46ca268d732d6a1ae74c",
+                "views"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Video",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ],
+                  "disabled": true
+                },
+                {
+                  "key": "title",
+                  "value": "This is a super product showing video amaz",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "",
+                  "type": "text",
+                  "disabled": true
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/videos/6b1a46ca268d732d6a1ae74c",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "videos",
+                "6b1a46ca268d732d6a1ae74c"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Video",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "videoFile",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/amaz.mp4"
+                  ]
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ]
+                },
+                {
+                  "key": "title",
+                  "value": "This is a super product showing video",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/videos/6b1a46ca268d732d6a1ae74c",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "videos",
+                "6b1a46ca268d732d6a1ae74c"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Video Publish Status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/videos/toggle/publish/6b1a4e5d358fc29e8ad2a44e",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "videos",
+                "toggle",
+                "publish",
+                "6b1a4e5d358fc29e8ad2a44e"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Healthcheck",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "videoFile",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/amaz.mp4"
+                  ]
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ]
+                },
+                {
+                  "key": "title",
+                  "value": "This is a super product showing video",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/healthcheck",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "healthcheck"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Like",
+      "item": [
+        {
+          "name": "Toggle Video Like",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "videoFile",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/amaz.mp4"
+                  ]
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [
+                    "/C:/Users/ASUS/Downloads/down.png"
+                  ]
+                },
+                {
+                  "key": "title",
+                  "value": "This is a super product showing video",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft Word including versions of Lorem Ipsum.",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{chai-backend}}/likes/toggle/v/6b1a4e5d358fc29e8ad2a44e",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "likes",
+                "toggle",
+                "v",
+                "6b1a4e5d358fc29e8ad2a44e"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Comment Like",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/likes/toggle/c/6b1aa267d55d5db53ae89f1e",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "likes",
+                "toggle",
+                "c",
+                "6b1aa267d55d5db53ae89f1e"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Tweet Like",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/likes/toggle/t/6b1c10a456e87d03f8846fd3",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "likes",
+                "toggle",
+                "t",
+                "6b1c10a456e87d03f8846fd3"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Liked Videos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/likes/videos",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "likes",
+                "videos"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Playlist",
+      "item": [
+        {
+          "name": "Create Playlist",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"playlist_1\",\r\n    \"description\": \"Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/playlist",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "playlist"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Playlists",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/playlist/user/6b1a45d95776ad346b56bb24",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "playlist",
+                "user",
+                "6b1a45d95776ad346b56bb24"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Playlist By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/playlist/6b1ab7182b538399b173115d",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "playlist",
+                "6b1ab7182b538399b173115d"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Video to Playlist",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/playlist/add/6b1a4e5d358fc29e8ad2a44e/6b1ab7182b538399b173115d",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "playlist",
+                "add",
+                "6b1a4e5d358fc29e8ad2a44e",
+                "6b1ab7182b538399b173115d"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Video from Playlist",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/playlist/remove/6b1a4e5d358fc29e8ad2a44e/6b1ab7182b538399b173115d",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "playlist",
+                "remove",
+                "6b1a4e5d358fc29e8ad2a44e",
+                "6b1ab7182b538399b173115d"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Playlist",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\" : \"playlist-01\",\r\n    \"description\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/playlist/6b1ab7182b538399b173115d",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "playlist",
+                "6b1ab7182b538399b173115d"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Playlist",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/playlist/6b1ab7182b538399b173115d",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "playlist",
+                "6b1ab7182b538399b173115d"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Subscription",
+      "item": [
+        {
+          "name": "Toggle Subscription",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\" : \"playlist-01\",\r\n    \"description\": \"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/subscriptions/c/6b1abb31a048b8a6bef048d9",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "subscriptions",
+                "c",
+                "6b1abb31a048b8a6bef048d9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Subscribers List of a Channel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/subscriptions/c/6b1a45d95776ad346b56bb24",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "subscriptions",
+                "c",
+                "6b1a45d95776ad346b56bb24"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Subscribed Channels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/subscriptions/u/6b1a45d95776ad346b56bb24",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "subscriptions",
+                "u",
+                "6b1a45d95776ad346b56bb24"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tweet",
+      "item": [
+        {
+          "name": "Create Tweet",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\": \"I love this platform. I really do!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/tweets",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "tweets"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Tweets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/tweets/user/6b1a45d95776ad346b56bb24",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "tweets",
+                "user",
+                "6b1a45d95776ad346b56bb24"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Tweet",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"content\" : \"I am loving it more and more\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{chai-backend}}/tweets/6b1c0a22552224be6f04fb4a",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "tweets",
+                "6b1c0a22552224be6f04fb4a"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Tweet",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/tweets/6b1c0a22552224be6f04fb4a",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "tweets",
+                "6b1c0a22552224be6f04fb4a"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Channel Videos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/dashboard/videos",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "dashboard",
+                "videos"
+              ]
+            },
+            "description": "## Get Channel Videos\n\nRetrieves the list of videos belonging to the authenticated user's channel (dashboard view).\n\n**Endpoint:** `GET {{chai-backend}}/dashboard/videos`\n\n### Request\n- No request body.\n- No query parameters.\n- Authentication is required (the user must be logged in, e.g. via the User Login request).\n\n### Response\nReturns `200 OK` with a JSON body:\n\n```json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"Videos retrieved successfully\",\n  \"data\": [\n    {\n      \"_id\": \"string\",\n      \"videoFile\": \"string (video URL)\",\n      \"thumbnail\": \"string (image URL)\",\n      \"title\": \"string\",\n      \"description\": \"string\",\n      \"owner\": \"string (user ID)\",\n      \"duration\": 21.57,\n      \"views\": 0,\n      \"isPublished\": true,\n      \"createdAt\": \"ISO 8601 date\",\n      \"updatedAt\": \"ISO 8601 date\",\n      \"__v\": 0\n    }\n  ]\n}\n```\n\n### Response fields\n| Field | Description |\n|---|---|\n| `statusCode` | HTTP status code mirrored in the body |\n| `success` | Whether the operation succeeded |\n| `message` | Human-readable result message |\n| `data` | Array of video objects |\n| `data[]._id` | Unique video ID |\n| `data[].videoFile` | URL of the video file |\n| `data[].thumbnail` | URL of the thumbnail image |\n| `data[].title` / `description` | Video title and description |\n| `data[].owner` | ID of the user who owns the video |\n| `data[].duration` | Video length in seconds |\n| `data[].views` | View count |\n| `data[].isPublished` | Whether the video is published |\n| `data[].createdAt` / `updatedAt` | Timestamps |"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Channel Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{chai-backend}}/dashboard/stats",
+              "host": [
+                "{{chai-backend}}"
+              ],
+              "path": [
+                "dashboard",
+                "stats"
+              ]
+            },
+            "description": "## Get Channel Stats\n\nRetrieves dashboard statistics for the authenticated user's channel.\n\n**Endpoint:** `GET {{chai-backend}}/dashboard/stats`\n\n### Request\n\n- No request body.\n    \n- No query parameters.\n    \n- Authentication is expected to come from the logged-in session (see User Login).\n    \n\n### Response (200 OK)\n\nReturns a JSON object:\n\n- `statusCode` (number): HTTP status code.\n    \n- `success` (boolean): Whether the request succeeded.\n    \n- `message` (string): Status message, e.g. \"Channel stats retrieved successfully\".\n    \n- `data` (array): Channel stats entries, each containing:\n    - `_id`: User ID\n        \n    - `username`, `email`, `fullName`\n        \n    - `avatar`, `coverImage`: Image URLs\n        \n    - `totalVideos`: Number of videos uploaded\n        \n    - `totalSubscribers`: Number of subscribers\n        \n    - `totalViews`: Total views across videos\n        \n    - `totalVideoLikes`: Total likes across videos\n        \n\n### Example response\n\n``` json\n{\n  \"statusCode\": 200,\n  \"success\": true,\n  \"message\": \"Channel stats retrieved successfully\",\n  \"data\": [\n    {\n      \"_id\": \"6b1a45d95776ad346b56bb24\",\n      \"username\": \"chaiaurbackend33\",\n      \"fullName\": \"Rafiul33\",\n      \"totalVideos\": 1,\n      \"totalSubscribers\": 0,\n      \"totalViews\": 0,\n      \"totalVideoLikes\": 1\n    }\n  ]\n}\n\n ```"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "value": "",
+      "disabled": true
+    }
+  ]
+}

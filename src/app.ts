@@ -18,6 +18,8 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(express.static(path.join(process.cwd(), "/src/public")));
 app.use(cookieParser());
 
+//
+
 // routes import
 import {
   commentRoutes,
@@ -30,6 +32,13 @@ import {
   userRoutes,
   videoRoutes,
 } from "./routes/index";
+import ApiResponse from "./utils/ApiResponse";
+
+app.get("/", (_, res) => {
+  res
+    .status(200)
+    .json(new ApiResponse(200, true, "Hello from Chai_Backend server", {}));
+});
 
 // routes declaration
 app.use("/api/v1/healthcheck", healthcheckRoutes);

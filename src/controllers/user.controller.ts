@@ -154,7 +154,7 @@ const loginUserController = catchAsync(async (req, res) => {
   );
 
   const loggedInUser = await User.findById(existingUser._id).select(
-    "-password -refreshToken",
+    "_id username email",
   );
 
   return res
@@ -188,7 +188,7 @@ const logoutUserController = catchAsync(async (req, res) => {
     .status(200)
     .clearCookie("accessToken", cookiesOptions)
     .clearCookie("refreshToken", cookiesOptions)
-    .json(new ApiResponse(200, true, "User logged out", {}));
+    .json(new ApiResponse(200, true, "User logged out", null));
 });
 
 const refreshAccessTokenController = catchAsync(async (req, res) => {

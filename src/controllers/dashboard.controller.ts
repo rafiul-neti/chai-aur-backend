@@ -104,7 +104,9 @@ const getChannelVideos = catchAsync(async (req, res) => {
     throw new ApiError(404, "Channel not found");
   }
 
-  const videos = await Video.find({ owner: channel._id });
+  const videos = await Video.find({ owner: channel._id }).select(
+    "-videoFilePublicId -thumbnailPublicId",
+  );
 
   return res
     .status(200)

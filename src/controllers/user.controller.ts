@@ -54,12 +54,15 @@ const registerUserController = catchAsync(async (req, res) => {
   // return response
 
   const { fullName, email, username, password }: IRegisterUserPayload =
-    req.body;
+    (req.body ?? {}) as IRegisterUserPayload;
 
   // console.log(req.files);
 
   if (
-    [fullName, email, username, password].some((field) => field.trim() === "")
+    !fullName?.trim() ||
+    !email?.trim() ||
+    !username?.trim() ||
+    !password?.trim()
   ) {
     throw new ApiError(
       400,
@@ -127,10 +130,11 @@ const loginUserController = catchAsync(async (req, res) => {
   // access and refresh token
   // send those tokens in cookie
 
-  const { password, email, username }: ILoginUserPayload = req.body;
+  const { password, email, username }: ILoginUserPayload = (req.body ??
+    {}) as ILoginUserPayload;
 
-  if (!(email || username)) {
-    throw new ApiError(400, "username or email is required");
+  if (!(email || username) || !password) {
+    throw new ApiError(400, "username or email and password is required");
   }
 
   const existingUser = await User.findOne({
@@ -230,8 +234,12 @@ const refreshAccessTokenController = catchAsync(async (req, res) => {
 });
 
 const changeCurrentPassword = catchAsync(async (req, res) => {
-  const { newPassword, oldPassword } =
-    req.body as IChangeCurrentPasswordPayload;
+  const { newPassword, oldPassword } = (req.body ??
+    {}) as IChangeCurrentPasswordPayload;
+
+  if (!oldPassword || !newPassword) {
+    throw new ApiError(400, "old and new password are required");
+  }
 
   const user = await User.findById(req.user?._id);
   if (!user) {
@@ -266,7 +274,8 @@ const getCurrentUserController = catchAsync(async (req, res) => {
 });
 
 const updateAccountDetailsController = catchAsync(async (req, res) => {
-  const { email, fullName } = req.body as IUpdateAccountDetailsPayload;
+  const { email, fullName } = (req.body ??
+    {}) as IUpdateAccountDetailsPayload;
 
   if (!email || !fullName) {
     throw new ApiError(400, "Full name or email is required.");
@@ -365,7 +374,7 @@ const updateUserCoverImageContoller = catchAsync(async (req, res) => {
 const getUserChannelProfileController = catchAsync(async (req, res) => {
   const { username } = req.params;
 
-  if (typeof username !== "string" || username.trim()) {
+  if (typeof username !== "string" || !username.trim()) {
     throw new ApiError(400, "username is missing");
   }
 
@@ -485,6 +494,10 @@ const getWatchHistoryController = catchAsync(async (req, res) => {
   ];
 
   const user = await User.aggregate(pipeline);
+
+  if (!user?.length) {
+    throw new ApiError(404, "User not found");
+  }
 
   return res
     .status(200)

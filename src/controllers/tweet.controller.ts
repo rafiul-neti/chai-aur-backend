@@ -11,7 +11,7 @@ const createTweet = catchAsync(async (req, res) => {
   }
 
   const { content } = req.body;
-  if (!content.trim()) {
+  if (!content?.trim()) {
     throw new ApiError(400, "Tweet cannot be empty");
   }
 
@@ -61,7 +61,7 @@ const updateTweet = catchAsync(async (req, res) => {
   const { content } = req.body;
   const { tweetId } = req.params;
 
-  if (!content.trim()) {
+  if (!content?.trim()) {
     throw new ApiError(400, "Tweet content cannot be empty");
   }
 

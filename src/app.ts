@@ -21,6 +21,7 @@ app.use(cookieParser());
 //
 
 // routes import
+import errorHandler, { notFoundHandler } from "./middlewares/error.middleware";
 import {
   commentRoutes,
   dashboardRoutes,
@@ -50,5 +51,11 @@ app.use("/api/v1/comments", commentRoutes);
 app.use("/api/v1/likes", likeRoutes);
 app.use("/api/v1/playlist", playlistRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
+
+// 404 handler for unmatched routes
+app.use(notFoundHandler);
+
+// global error handler (must be the last middleware)
+app.use(errorHandler);
 
 export default app;

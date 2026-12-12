@@ -16,14 +16,17 @@ import uploadOnCloudinary, { Cloudinary } from "../utils/cloudinary";
 import { getPageLimitSkip } from "../utils/getPageLimitSkip";
 
 const publishAVideo = catchAsync(async (req, res) => {
-  const { title, description } = req.body;
-  const files = req.files as UploadVideo;
+  const { title, description } = (req.body ?? {}) as {
+    title?: string;
+    description?: string;
+  };
+  const files = req.files as UploadVideo | undefined;
 
-  if (title.trim() && !title) {
-    throw new ApiError(400, "a video must have a title");
+  if (!title?.trim() || !description?.trim()) {
+    throw new ApiError(400, "title and description are required");
   }
 
-  if (description.trim() && description.length > 1200) {
+  if (description.length > 1200) {
     throw new ApiError(400, "description can't be longer than 1200 characters");
   }
 
@@ -34,14 +37,16 @@ const publishAVideo = catchAsync(async (req, res) => {
     throw new ApiError(400, "Video is required");
   }
 
+  if (!thumbnailLocalPath) {
+    throw new ApiError(400, "Thumbnail is required");
+  }
+
   const video = await uploadOnCloudinary(videoLocalPath, "video");
   if (!video) {
     throw new ApiError(500, "Something went wrong while uploading the video");
   }
 
-  const thumbnail = thumbnailLocalPath
-    ? await uploadOnCloudinary(thumbnailLocalPath)
-    : null;
+  const thumbnail = await uploadOnCloudinary(thumbnailLocalPath);
 
   const uploadVideo = await Video.create({
     title,
@@ -109,14 +114,14 @@ const getAllVideos = catchAsync(async (req, res) => {
 const getVideoById = catchAsync(async (req, res) => {
   const { videoId } = req.params;
 
-  if (!videoId) {
-    throw new ApiError(400, "Invalid video reference.");
+  if (!isValidObjectId(videoId)) {
+    throw new ApiError(400, "Invalid video reference (ID)");
   }
 
-  const video = await Video.findById(new Types.ObjectId(String(videoId)));
+  const video = await Video.findById(videoId);
 
   if (!video) {
-    throw new ApiError(500, "Error while fetching the video");
+    throw new ApiError(404, "Video not found");
   }
 
   return res
@@ -205,10 +210,18 @@ const recordVideoView = catchAsync(async (req, res) => {
 
 const updateVideo = catchAsync(async (req, res) => {
   const { videoId } = req.params;
-  const { description, thumbnail, title } = req.body as IUpdateVideoPayload;
+  const { description, title } = (req.body ?? {}) as Omit<
+    IUpdateVideoPayload,
+    "thumbnail"
+  >;
+  const thumbnailLocalPath = req.file?.path;
 
   if (!isValidObjectId(videoId)) {
     throw new ApiError(400, "Invalid video reference (ID)");
+  }
+
+  if (!title && !description && !thumbnailLocalPath) {
+    throw new ApiError(400, "Nothing to update");
   }
 
   const video = await Video.findById(videoId);
@@ -220,8 +233,8 @@ const updateVideo = catchAsync(async (req, res) => {
     throw new ApiError(403, "Forbidden access");
   }
 
-  const updatedThumbnail = thumbnail
-    ? await uploadOnCloudinary(thumbnail.path)
+  const updatedThumbnail = thumbnailLocalPath
+    ? await uploadOnCloudinary(thumbnailLocalPath)
     : null;
 
   const updateVideoDetails = await Video.findByIdAndUpdate(
@@ -243,7 +256,7 @@ const updateVideo = catchAsync(async (req, res) => {
     throw new ApiError(500, "Couldn't update the video");
   }
 
-  if (updatedThumbnail) {
+  if (updatedThumbnail && video.thumbnailPublicId) {
     Cloudinary.uploader.destroy(video.thumbnailPublicId);
   }
 

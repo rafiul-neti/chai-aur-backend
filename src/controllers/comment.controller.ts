@@ -10,13 +10,13 @@ import { getPageLimitSkip } from "../utils/getPageLimitSkip";
 
 const addComment = catchAsync(async (req, res) => {
   const { videoId } = req.params;
-  const { content } = req.body as ICommentPayLoad;
+  const { content } = (req.body ?? {}) as ICommentPayLoad;
 
   if (!isValidObjectId(videoId)) {
     throw new ApiError(400, "video reference is missing (ID)");
   }
 
-  if (content.trim() && !content) {
+  if (!content?.trim()) {
     throw new ApiError(400, "commnet content is required");
   }
 
@@ -81,13 +81,13 @@ const getVideoComments = catchAsync(async (req, res) => {
 
 const updateComment = catchAsync(async (req, res) => {
   const { commentId } = req.params;
-  const { content } = req.body as ICommentPayLoad;
+  const { content } = (req.body ?? {}) as ICommentPayLoad;
 
   if (!isValidObjectId(commentId)) {
     throw new ApiError(400, "Invalid comment reference (ID)");
   }
 
-  if (!content.trim()) {
+  if (!content?.trim()) {
     throw new ApiError(400, "comment cannot be empty");
   }
 

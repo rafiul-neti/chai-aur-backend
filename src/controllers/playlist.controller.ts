@@ -7,9 +7,12 @@ import ApiResponse from "../utils/ApiResponse";
 import catchAsync from "../utils/catchAsync";
 
 const createPlaylist = catchAsync(async (req, res) => {
-  const { name, description } = req.body;
+  const { name, description } = (req.body ?? {}) as {
+    name?: string;
+    description?: string;
+  };
 
-  if (!name.trim() || !description.trim()) {
+  if (!name?.trim() || !description?.trim()) {
     throw new ApiError(400, "Name and Description are required");
   }
 
@@ -217,7 +220,7 @@ const updatePlaylist = catchAsync(async (req, res) => {
     throw new ApiError(400, "Invalid playlist reference (ID)");
   }
 
-  if (!(name.trim() || description.trim())) {
+  if (!(name?.trim() || description?.trim())) {
     throw new ApiError(400, "Name or Description is required");
   }
 

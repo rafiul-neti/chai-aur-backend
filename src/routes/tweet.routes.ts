@@ -4,8 +4,8 @@ import {
   deleteTweet,
   getUserTweets,
   updateTweet,
-} from "../controllers/tweet.controller.ts";
-import { verifyJwt } from "../middlewares/auth.middleware.ts";
+} from "../controllers/tweet.controller";
+import { verifyJwt } from "../middlewares/auth.middleware";
 
 const router = Router();
 router.use(verifyJwt); // Apply verifyJWT middleware to all routes in this file

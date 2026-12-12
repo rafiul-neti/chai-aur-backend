@@ -1,8 +1,8 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import { type PipelineStage, Types } from "mongoose";
-import config from "../config/index.ts";
-import { cookiesOptions } from "../constants.ts";
-import { User } from "../models/user.model.ts";
+import config from "../config/index";
+import { cookiesOptions } from "../constants";
+import { User } from "../models/user.model";
 import type { UploadedFilesWhileRegistering } from "../types/upload-files.types.ts";
 import type {
   IChangeCurrentPasswordPayload,
@@ -10,10 +10,10 @@ import type {
   IRegisterUserPayload,
   IUpdateAccountDetailsPayload,
 } from "../types/user.types.ts";
-import ApiError from "../utils/ApiError.ts";
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.ts";
-import uploadOnCloudinary, { Cloudinary } from "../utils/cloudinary.ts";
+import ApiError from "../utils/ApiError";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
+import uploadOnCloudinary, { Cloudinary } from "../utils/cloudinary";
 
 const generateAccessAndRefreshTokens = async (userId: string) => {
   try {

@@ -1,5 +1,5 @@
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.ts";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
 
 const healthcheck = catchAsync(async (_, res) => {
   return res

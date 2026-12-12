@@ -11,9 +11,9 @@ import {
   updateAccountDetailsController,
   updateUserAvatarContoller,
   updateUserCoverImageContoller,
-} from "../controllers/user.controller.ts";
-import { verifyJwt } from "../middlewares/auth.middleware.ts";
-import { upload } from "../middlewares/multer.middleware.ts";
+} from "../controllers/user.controller";
+import { verifyJwt } from "../middlewares/auth.middleware";
+import { upload } from "../middlewares/multer.middleware";
 
 const router = Router();
 

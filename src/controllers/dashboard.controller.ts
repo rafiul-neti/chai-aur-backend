@@ -1,9 +1,9 @@
 import { isValidObjectId, type PipelineStage, Types } from "mongoose";
-import { User } from "../models/user.model.ts";
-import { Video } from "../models/video.model.ts";
-import ApiError from "../utils/ApiError.ts";
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.ts";
+import { User } from "../models/user.model";
+import { Video } from "../models/video.model";
+import ApiError from "../utils/ApiError";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
 
 const getChannelStats = catchAsync(async (req, res) => {
   const pipeline: PipelineStage[] = [

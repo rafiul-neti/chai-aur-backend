@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import config from "../config/index.ts";
-import { DB_NAME } from "../constants.ts";
+import config from "../config/index";
+import { DB_NAME } from "../constants";
 
 const connectDB = async () => {
   try {

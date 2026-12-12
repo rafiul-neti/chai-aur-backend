@@ -2,7 +2,7 @@ import path from "node:path";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
-import config from "./config/index.ts";
+import config from "./config/index";
 
 const app = express();
 
@@ -29,7 +29,7 @@ import {
   tweetRoutes,
   userRoutes,
   videoRoutes,
-} from "./routes/index.ts";
+} from "./routes/index";
 
 // routes declaration
 app.use("/api/v1/healthcheck", healthcheckRoutes);

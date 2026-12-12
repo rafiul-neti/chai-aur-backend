@@ -1,9 +1,9 @@
 import { isValidObjectId, Types } from "mongoose";
-import { Subscription } from "../models/subscription.model.ts";
-import { User } from "../models/user.model.ts";
-import ApiError from "../utils/ApiError.ts";
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.ts";
+import { Subscription } from "../models/subscription.model";
+import { User } from "../models/user.model";
+import ApiError from "../utils/ApiError";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
 
 const toggleSubscription = catchAsync(async (req, res) => {
   const { channelId } = req.params;

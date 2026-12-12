@@ -1,10 +1,10 @@
 import { isValidObjectId, Types } from "mongoose";
-import { Playlist } from "../models/playlist.model.ts";
-import { User } from "../models/user.model.ts";
-import { Video } from "../models/video.model.ts";
-import ApiError from "../utils/ApiError.ts";
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.js";
+import { Playlist } from "../models/playlist.model";
+import { User } from "../models/user.model";
+import { Video } from "../models/video.model";
+import ApiError from "../utils/ApiError";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
 
 const createPlaylist = catchAsync(async (req, res) => {
   const { name, description } = req.body;

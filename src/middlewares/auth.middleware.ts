@@ -1,8 +1,8 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
-import config from "../config/index.ts";
-import { User } from "../models/user.model.ts";
-import ApiError from "../utils/ApiError.ts";
-import catchAsync from "../utils/catchAsync.ts";
+import config from "../config/index";
+import { User } from "../models/user.model";
+import ApiError from "../utils/ApiError";
+import catchAsync from "../utils/catchAsync";
 
 declare global {
   namespace Express {

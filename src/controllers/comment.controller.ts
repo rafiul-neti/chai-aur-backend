@@ -1,12 +1,12 @@
 import { isValidObjectId, type QueryFilter } from "mongoose";
-import { Comment } from "../models/comment.model.ts";
-import { Video } from "../models/video.model.ts";
+import { Comment } from "../models/comment.model";
+import { Video } from "../models/video.model";
 import type { ICommentPayLoad } from "../types/comment.types.ts";
 import type { IComment } from "../types/model.types.ts";
-import ApiError from "../utils/ApiError.ts";
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.ts";
-import { getPageLimitSkip } from "../utils/getPageLimitSkip.ts";
+import ApiError from "../utils/ApiError";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
+import { getPageLimitSkip } from "../utils/getPageLimitSkip";
 
 const addComment = catchAsync(async (req, res) => {
   const { videoId } = req.params;

@@ -7,10 +7,10 @@ import {
   recordVideoView,
   togglePublishStatus,
   updateVideo,
-} from "../controllers/video.controller.ts";
-import { verifyJwt } from "../middlewares/auth.middleware.ts";
-import { upload } from "../middlewares/multer.middleware.ts";
-import { optionalAuth } from "../middlewares/optional-auth.middleware.ts";
+} from "../controllers/video.controller";
+import { verifyJwt } from "../middlewares/auth.middleware";
+import { upload } from "../middlewares/multer.middleware";
+import { optionalAuth } from "../middlewares/optional-auth.middleware";
 
 const router = Router();
 

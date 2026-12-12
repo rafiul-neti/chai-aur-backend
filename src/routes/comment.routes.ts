@@ -4,8 +4,8 @@ import {
   deleteComment,
   getVideoComments,
   updateComment,
-} from "../controllers/comment.controller.ts";
-import { verifyJwt } from "../middlewares/auth.middleware.ts";
+} from "../controllers/comment.controller";
+import { verifyJwt } from "../middlewares/auth.middleware";
 
 const router = Router();
 

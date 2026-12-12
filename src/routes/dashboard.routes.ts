@@ -2,8 +2,8 @@ import { Router } from "express";
 import {
   getChannelStats,
   getChannelVideos,
-} from "../controllers/dashboard.controller.ts";
-import { verifyJwt } from "../middlewares/auth.middleware.ts";
+} from "../controllers/dashboard.controller";
+import { verifyJwt } from "../middlewares/auth.middleware";
 
 const router = Router();
 

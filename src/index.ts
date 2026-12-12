@@ -1,6 +1,6 @@
-import app from "./app.ts";
-import config from "./config/index.ts";
-import connectDB from "./db/index.ts";
+import app from "./app";
+import config from "./config/index";
+import connectDB from "./db/index";
 
 connectDB()
   .then(() => {
@@ -14,8 +14,7 @@ connectDB()
 
 /*
 const app = express();
-
-// function connectDB(){}
+// IIFE (Immidiately Invoked Function Expression)
 (async () => {
   try {
     await mongoose.connect(`${process.env.MONGODB_URI}/${DB_NAME}`);

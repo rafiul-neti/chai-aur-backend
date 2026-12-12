@@ -1,11 +1,11 @@
 import { isValidObjectId, Types } from "mongoose";
-import { Comment } from "../models/comment.model.ts";
-import { Like } from "../models/like.model.ts";
-import { Tweet } from "../models/tweet.model.ts";
-import { Video } from "../models/video.model.ts";
-import ApiError from "../utils/ApiError.ts";
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.ts";
+import { Comment } from "../models/comment.model";
+import { Like } from "../models/like.model";
+import { Tweet } from "../models/tweet.model";
+import { Video } from "../models/video.model";
+import ApiError from "../utils/ApiError";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
 
 const toggleVideoLike = catchAsync(async (req, res) => {
   const { videoId } = req.params;

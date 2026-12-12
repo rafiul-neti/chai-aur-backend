@@ -4,16 +4,16 @@ import {
   startSession,
   Types,
 } from "mongoose";
-import { User } from "../models/user.model.ts";
-import { Video } from "../models/video.model.ts";
+import { User } from "../models/user.model";
+import { Video } from "../models/video.model";
 import type { IVideo } from "../types/model.types.ts";
 import type { UploadVideo } from "../types/upload-files.types.ts";
 import type { IUpdateVideoPayload } from "../types/video.types.ts";
-import ApiError from "../utils/ApiError.ts";
-import ApiResponse from "../utils/ApiResponse.ts";
-import catchAsync from "../utils/catchAsync.ts";
-import uploadOnCloudinary, { Cloudinary } from "../utils/cloudinary.ts";
-import { getPageLimitSkip } from "../utils/getPageLimitSkip.ts";
+import ApiError from "../utils/ApiError";
+import ApiResponse from "../utils/ApiResponse";
+import catchAsync from "../utils/catchAsync";
+import uploadOnCloudinary, { Cloudinary } from "../utils/cloudinary";
+import { getPageLimitSkip } from "../utils/getPageLimitSkip";
 
 const publishAVideo = catchAsync(async (req, res) => {
   const { title, description } = req.body;

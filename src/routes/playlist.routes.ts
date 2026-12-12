@@ -7,8 +7,8 @@ import {
   getUserPlaylists,
   removeVideoFromPlaylist,
   updatePlaylist,
-} from "../controllers/playlist.controller.ts";
-import { verifyJwt } from "../middlewares/auth.middleware.ts";
+} from "../controllers/playlist.controller";
+import { verifyJwt } from "../middlewares/auth.middleware";
 
 const router = Router();
 

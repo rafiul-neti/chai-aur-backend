@@ -11,7 +11,7 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 30,
-      "includeFiles": ["src/public/**"]
+      "includeFiles": "src/public/**"
     }
   }
 }
